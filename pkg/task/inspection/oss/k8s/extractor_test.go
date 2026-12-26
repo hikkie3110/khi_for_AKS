@@ -830,3 +830,43 @@ objectRef:
 		}
 	})
 }
+
+func TestNewK8sAuditLogExtractor(t *testing.T) {
+	l := testlog.MustLogFromYAML(`
+auditID: "test-audit-id"
+verb: "delete"
+user:
+  username: "test-user"
+responseStatus:
+  code: 200
+objectRef:
+  apiVersion: "v1"
+  resource: "pods"
+  namespace: "default"
+  name: "test-pod"
+`)
+	got, err := NewK8sAuditLogExtractor("my-cluster")(l.NodeReader)
+	if err != nil {
+		t.Fatalf("NewK8sAuditLogExtractor()() returned unexpected error: %v", err)
+	}
+	want := k8saudit.K8sAuditLogFieldSet{
+		OperationID:  "test-audit-id",
+		IsFirst:      true,
+		IsLast:       true,
+		Principal:    "test-user",
+		StatusCode:   200,
+		APIVersion:   "core/v1",
+		PluralKind:   "pods",
+		Namespace:    "default",
+		ResourceName: "test-pod",
+		ClusterName:  "my-cluster",
+		Verb:         k8saudit.VerbDelete,
+	}
+	opts := []cmp.Option{
+		cmpopts.IgnoreFields(k8saudit.K8sAuditLogFieldSet{}, "Request", "Response"),
+		protocmp.Transform(),
+	}
+	if diff := cmp.Diff(want, *got, opts...); diff != "" {
+		t.Errorf("NewK8sAuditLogExtractor()() mismatch (-want +got):\n%s", diff)
+	}
+}

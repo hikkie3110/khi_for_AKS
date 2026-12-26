@@ -123,6 +123,17 @@ func ExtractOSSK8sAuditLogError(reader *structured.NodeReader) (bool, error) {
 
 // ExtractOSSK8sAuditLog extracts k8saudit.K8sAuditLogFieldSet from OSS audit log entries.
 func ExtractOSSK8sAuditLog(reader *structured.NodeReader) (*k8saudit.K8sAuditLogFieldSet, error) {
+	return extractK8sAuditLog(reader, "cluster")
+}
+
+// NewK8sAuditLogExtractor returns a k8saudit.K8sAuditLogExtractor reading kube-apiserver audit events (audit.k8s.io/v1 Event) and assigning the given cluster name.
+func NewK8sAuditLogExtractor(clusterName string) k8saudit.K8sAuditLogExtractor {
+	return func(reader *structured.NodeReader) (*k8saudit.K8sAuditLogFieldSet, error) {
+		return extractK8sAuditLog(reader, clusterName)
+	}
+}
+
+func extractK8sAuditLog(reader *structured.NodeReader, clusterName string) (*k8saudit.K8sAuditLogFieldSet, error) {
 	if cached, ok := structured.GetCache(reader, k8saudit.K8sAuditLogCacheKey); ok {
 		return cached, nil
 	}
@@ -154,7 +165,7 @@ func ExtractOSSK8sAuditLog(reader *structured.NodeReader) (*k8saudit.K8sAuditLog
 	result.PluralKind = kind
 	result.Namespace = namespace
 	result.SubresourceName = subresource
-	result.ClusterName = "cluster"
+	result.ClusterName = clusterName
 	result.Verb = verbStringToVerb(verb)
 
 	result.RequestURI = reader.ReadStringOrDefault(pathRequestURI, "")
