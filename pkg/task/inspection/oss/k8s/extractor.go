@@ -17,6 +17,7 @@ package ossk8s
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/khi/pkg/common/structured"
@@ -199,6 +200,7 @@ func extractK8sAuditLog(reader *structured.NodeReader, clusterName string) (*k8s
 	result.Verb = verbStringToVerb(verb)
 
 	result.RequestURI = reader.ReadStringOrDefault(pathRequestURI, "")
+	result.IsDryRun = isDryRunRequestURI(result.RequestURI)
 	result.Principal = reader.ReadStringOrDefault(pathUserUsername, "unknown")
 	result.StatusCode = reader.ReadIntOrDefault(pathResponseStatusCode, 0)
 	result.StatusMessage = reader.ReadStringOrDefault(pathResponseStatusMessage, "")
@@ -244,4 +246,13 @@ func verbStringToVerb(verbStr string) *pb.Verb {
 	default:
 		return k8saudit.VerbUnknown
 	}
+}
+
+// isDryRunRequestURI returns true when the request URI has the dryRun query parameter (e.g. ?dryRun=All).
+func isDryRunRequestURI(requestURI string) bool {
+	parsed, err := url.Parse(requestURI)
+	if err != nil {
+		return false
+	}
+	return parsed.Query().Get("dryRun") != ""
 }

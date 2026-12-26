@@ -870,3 +870,23 @@ objectRef:
 		t.Errorf("NewK8sAuditLogExtractor()() mismatch (-want +got):\n%s", diff)
 	}
 }
+
+func TestIsDryRunRequestURI(t *testing.T) {
+	testCases := []struct {
+		requestURI string
+		want       bool
+	}{
+		{requestURI: "/api/v1/namespaces/default/pods?dryRun=All", want: true},
+		{requestURI: "/apis/apps/v1/namespaces/default/deployments/web?dryRun=All&fieldManager=kubectl", want: true},
+		{requestURI: "/api/v1/namespaces/default/pods?fieldManager=kubectl", want: false},
+		{requestURI: "/api/v1/namespaces/default/pods", want: false},
+		{requestURI: "", want: false},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.requestURI, func(t *testing.T) {
+			if got := isDryRunRequestURI(tc.requestURI); got != tc.want {
+				t.Errorf("isDryRunRequestURI(%q) = %v, want %v", tc.requestURI, got, tc.want)
+			}
+		})
+	}
+}
