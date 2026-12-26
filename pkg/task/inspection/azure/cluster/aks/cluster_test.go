@@ -41,6 +41,14 @@ func TestParseClusterIdentity(t *testing.T) {
 			},
 		},
 		{
+			name:  "cluster resource ID with a non-ASCII resource group name",
+			value: "/subscriptions/0b4f8ffa-1a2b-4c3d-9e8f-0123456789ab/resourceGroups/本番-rg(東日本)/providers/Microsoft.ContainerService/managedClusters/my-cluster",
+			want: ClusterIdentity{
+				Name:       "my-cluster",
+				ResourceID: "/subscriptions/0b4f8ffa-1a2b-4c3d-9e8f-0123456789ab/resourcegroups/本番-rg(東日本)/providers/microsoft.containerservice/managedclusters/my-cluster",
+			},
+		},
+		{
 			name:    "resource ID of another resource type",
 			value:   "/subscriptions/0b4f8ffa-1a2b-4c3d-9e8f-0123456789ab/resourceGroups/rg/providers/Microsoft.Compute/virtualMachines/vm",
 			wantErr: true,

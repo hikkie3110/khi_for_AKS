@@ -24,7 +24,7 @@ import (
 
 var (
 	clusterNamePattern       = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,62}$`)
-	clusterResourceIDPattern = regexp.MustCompile(`(?i)^/subscriptions/([0-9a-f-]{36})/resourceGroups/([-\w.()]{1,90})/providers/Microsoft\.ContainerService/managedClusters/([a-zA-Z0-9_-]{1,63})$`)
+	clusterResourceIDPattern = regexp.MustCompile(`(?i)^/subscriptions/([0-9a-f-]{36})/resourceGroups/([-\p{L}\p{N}_.()]{1,90})/providers/Microsoft\.ContainerService/managedClusters/([a-zA-Z0-9_-]{1,63})$`)
 )
 
 // ClusterIdentity identifies the AKS cluster to inspect.
