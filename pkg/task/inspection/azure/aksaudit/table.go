@@ -22,9 +22,6 @@ import (
 	"github.com/GoogleCloudPlatform/khi/pkg/task/inspection/azure/cluster/aks"
 )
 
-// AuditLogTable is the Log Analytics table (and the diagnostic log category) storing AKS audit logs.
-type AuditLogTable string
-
 const (
 	// TableAKSAuditAdmin is the resource-specific table of the kube-audit-admin category. It excludes get and list requests.
 	TableAKSAuditAdmin AuditLogTable = "AKSAuditAdmin"
@@ -43,6 +40,9 @@ var AllAuditLogTables = []AuditLogTable{
 	TableAzureDiagnosticsKubeAuditAdmin,
 	TableAzureDiagnosticsKubeAudit,
 }
+
+// AuditLogTable is the Log Analytics table (and the diagnostic log category) storing AKS audit logs.
+type AuditLogTable string
 
 // ParseAuditLogTable parses the table name case-insensitively.
 func ParseAuditLogTable(value string) (AuditLogTable, error) {

@@ -133,6 +133,36 @@ func NewK8sAuditLogExtractor(clusterName string) k8saudit.K8sAuditLogExtractor {
 	}
 }
 
+// ResourceIdentity returns the ResourceIdentity representation of the involved object.
+func (o *OSSK8sEventFieldSet) ResourceIdentity() *k8saudit.ResourceIdentity {
+	return &k8saudit.ResourceIdentity{
+		APIVersion:      o.APIVersion,
+		Kind:            o.ResourceKind,
+		Name:            o.Resource,
+		Namespace:       o.Namespace,
+		SubresourceName: o.Subresource,
+	}
+}
+
+// ExtractOSSK8sEvent extracts event fields from `responseObject` of an Event log.
+func ExtractOSSK8sEvent(reader *structured.NodeReader) (OSSK8sEventFieldSet, error) {
+	if mock, ok := structured.GetMock[OSSK8sEventFieldSet](reader); ok {
+		return mock, nil
+	}
+	var result OSSK8sEventFieldSet
+	result.APIVersion = reader.ReadStringOrDefault(pathEventInvolvedAPIVersion, "core/v1")
+	if !strings.Contains(result.APIVersion, "/") {
+		result.APIVersion = "core/" + result.APIVersion
+	}
+	result.ResourceKind = strings.ToLower(reader.ReadStringOrDefault(pathEventInvolvedKind, "unknown"))
+	result.Namespace = reader.ReadStringOrDefault(pathEventInvolvedNamespace, "cluster-scope")
+	result.Resource = reader.ReadStringOrDefault(pathEventInvolvedName, "unknown")
+	result.Subresource = reader.ReadStringOrDefault(pathEventInvolvedSubresource, "")
+	result.Reason = reader.ReadStringOrDefault(pathEventReason, "???")
+	result.Message = reader.ReadStringOrDefault(pathEventMessage, "")
+	return result, nil
+}
+
 func extractK8sAuditLog(reader *structured.NodeReader, clusterName string) (*k8saudit.K8sAuditLogFieldSet, error) {
 	if cached, ok := structured.GetCache(reader, k8saudit.K8sAuditLogCacheKey); ok {
 		return cached, nil
@@ -178,36 +208,6 @@ func extractK8sAuditLog(reader *structured.NodeReader, clusterName string) (*k8s
 	result.ResourceName = k8saudit.ResolveResourceName(name, result.Request, result.Response)
 
 	structured.SetCache(reader, k8saudit.K8sAuditLogCacheKey, result)
-	return result, nil
-}
-
-// ResourceIdentity returns the ResourceIdentity representation of the involved object.
-func (o *OSSK8sEventFieldSet) ResourceIdentity() *k8saudit.ResourceIdentity {
-	return &k8saudit.ResourceIdentity{
-		APIVersion:      o.APIVersion,
-		Kind:            o.ResourceKind,
-		Name:            o.Resource,
-		Namespace:       o.Namespace,
-		SubresourceName: o.Subresource,
-	}
-}
-
-// ExtractOSSK8sEvent extracts event fields from `responseObject` of an Event log.
-func ExtractOSSK8sEvent(reader *structured.NodeReader) (OSSK8sEventFieldSet, error) {
-	if mock, ok := structured.GetMock[OSSK8sEventFieldSet](reader); ok {
-		return mock, nil
-	}
-	var result OSSK8sEventFieldSet
-	result.APIVersion = reader.ReadStringOrDefault(pathEventInvolvedAPIVersion, "core/v1")
-	if !strings.Contains(result.APIVersion, "/") {
-		result.APIVersion = "core/" + result.APIVersion
-	}
-	result.ResourceKind = strings.ToLower(reader.ReadStringOrDefault(pathEventInvolvedKind, "unknown"))
-	result.Namespace = reader.ReadStringOrDefault(pathEventInvolvedNamespace, "cluster-scope")
-	result.Resource = reader.ReadStringOrDefault(pathEventInvolvedName, "unknown")
-	result.Subresource = reader.ReadStringOrDefault(pathEventInvolvedSubresource, "")
-	result.Reason = reader.ReadStringOrDefault(pathEventReason, "???")
-	result.Message = reader.ReadStringOrDefault(pathEventMessage, "")
 	return result, nil
 }
 

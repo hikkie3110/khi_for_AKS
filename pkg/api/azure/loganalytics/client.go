@@ -27,6 +27,14 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/monitor/query/azlogs"
 )
 
+var _ Client = (*azlogsClient)(nil)
+
+var (
+	defaultCredentialOnce sync.Once
+	defaultCredential     azcore.TokenCredential
+	defaultCredentialErr  error
+)
+
 // Row is a single result row of a Log Analytics query keyed by column name.
 type Row map[string]any
 
@@ -45,14 +53,6 @@ type azlogsClient struct {
 	query            workspaceQueryFunc
 	minSplitDuration time.Duration
 }
-
-var _ Client = (*azlogsClient)(nil)
-
-var (
-	defaultCredentialOnce sync.Once
-	defaultCredential     azcore.TokenCredential
-	defaultCredentialErr  error
-)
 
 // NewDefaultClient returns a Client authenticated with azidentity.DefaultAzureCredential
 // (environment variables, workload identity, managed identity, Azure CLI or Azure Developer CLI).
@@ -75,6 +75,32 @@ func NewClient(credential azcore.TokenCredential) (Client, error) {
 	return newAzlogsClient(func(ctx context.Context, workspaceID string, body azlogs.QueryBody) (azlogs.QueryWorkspaceResponse, error) {
 		return c.QueryWorkspace(ctx, workspaceID, body, nil)
 	}), nil
+}
+
+// TableToRows converts a Log Analytics result table into rows keyed by column name.
+func TableToRows(table *azlogs.Table) ([]Row, error) {
+	if table == nil {
+		return nil, errors.New("table is nil")
+	}
+	columnNames := make([]string, len(table.Columns))
+	for i, column := range table.Columns {
+		if column.Name == nil {
+			return nil, fmt.Errorf("column %d has no name", i)
+		}
+		columnNames[i] = *column.Name
+	}
+	rows := make([]Row, 0, len(table.Rows))
+	for i, values := range table.Rows {
+		if len(values) != len(columnNames) {
+			return nil, fmt.Errorf("row %d has %d values but the table has %d columns", i, len(values), len(columnNames))
+		}
+		row := make(Row, len(columnNames))
+		for j, name := range columnNames {
+			row[name] = values[j]
+		}
+		rows = append(rows, row)
+	}
+	return rows, nil
 }
 
 func newAzlogsClient(query workspaceQueryFunc) *azlogsClient {
@@ -117,30 +143,4 @@ func (c *azlogsClient) queryRange(ctx context.Context, workspaceID string, query
 		return []Row{}, nil
 	}
 	return TableToRows(&resp.Tables[0])
-}
-
-// TableToRows converts a Log Analytics result table into rows keyed by column name.
-func TableToRows(table *azlogs.Table) ([]Row, error) {
-	if table == nil {
-		return nil, errors.New("table is nil")
-	}
-	columnNames := make([]string, len(table.Columns))
-	for i, column := range table.Columns {
-		if column.Name == nil {
-			return nil, fmt.Errorf("column %d has no name", i)
-		}
-		columnNames[i] = *column.Name
-	}
-	rows := make([]Row, 0, len(table.Rows))
-	for i, values := range table.Rows {
-		if len(values) != len(columnNames) {
-			return nil, fmt.Errorf("row %d has %d values but the table has %d columns", i, len(values), len(columnNames))
-		}
-		row := make(Row, len(columnNames))
-		for j, name := range columnNames {
-			row[name] = values[j]
-		}
-		rows = append(rows, row)
-	}
-	return rows, nil
 }
