@@ -229,6 +229,26 @@ func TestNormalizeRowDropsNonObjectManifests(t *testing.T) {
 	}
 }
 
+func TestNormalizeRowKeepsJSONPatchRequest(t *testing.T) {
+	data, _, ok, err := NormalizeRow(loganalytics.Row{
+		"Stage":             "ResponseComplete",
+		"StageReceivedTime": "2026-01-10T03:00:00Z",
+		"RequestObject":     `[{"op":"replace","path":"/spec/replicas","value":3}]`,
+	})
+	if err != nil || !ok {
+		t.Fatalf("NormalizeRow() = ok %v, err %v", ok, err)
+	}
+	var decoded struct {
+		RequestObject []map[string]any `json:"requestObject"`
+	}
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if len(decoded.RequestObject) != 1 || decoded.RequestObject[0]["path"] != "/spec/replicas" {
+		t.Errorf("requestObject = %v, want the JSON Patch", decoded.RequestObject)
+	}
+}
+
 func TestNormalizeRowKeepsLargeIntegers(t *testing.T) {
 	data, _, ok, err := NormalizeRow(loganalytics.Row{
 		"Stage":             "ResponseComplete",

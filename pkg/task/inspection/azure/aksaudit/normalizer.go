@@ -29,8 +29,8 @@ const responseCompleteStage = "ResponseComplete"
 var resourceSpecificColumns = []struct {
 	column string
 	field  string
-	// objectOnly drops values that are not JSON objects, such as the placeholder string Azure stores in place of an oversized manifest.
-	objectOnly bool
+	// jsonOnly drops values that are not JSON objects or arrays (e.g. JSON Patch), such as the placeholder string Azure stores in place of an oversized manifest.
+	jsonOnly bool
 }{
 	{"Level", "level", false},
 	{"AuditId", "auditID", false},
@@ -73,7 +73,7 @@ func normalizeResourceSpecificRow(row loganalytics.Row) ([]byte, time.Time, bool
 		if err != nil {
 			return nil, time.Time{}, false, fmt.Errorf("failed to decode the column %s: %w", c.column, err)
 		}
-		if _, isObject := decoded.(map[string]any); c.objectOnly && !isObject {
+		if c.jsonOnly && !isJSONObjectOrArray(decoded) {
 			continue
 		}
 		if decoded != nil {
@@ -121,6 +121,15 @@ func normalizeAzureDiagnosticsRow(row loganalytics.Row, raw any) ([]byte, time.T
 		return nil, time.Time{}, false, err
 	}
 	return []byte(text), timestamp, true, nil
+}
+
+func isJSONObjectOrArray(value any) bool {
+	switch value.(type) {
+	case map[string]any, []any:
+		return true
+	default:
+		return false
+	}
 }
 
 // decodeDynamic decodes a value of a dynamic column. Log Analytics returns dynamic values as JSON encoded strings.
