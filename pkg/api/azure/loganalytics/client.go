@@ -119,7 +119,8 @@ func (c *azlogsClient) queryRange(ctx context.Context, workspaceID string, query
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	timespan := azlogs.NewTimeInterval(start, end)
+	// azlogs.NewTimeInterval truncates the fractional seconds.
+	timespan := azlogs.TimeInterval(start.UTC().Format(time.RFC3339Nano) + "/" + end.UTC().Format(time.RFC3339Nano))
 	resp, err := c.query(ctx, workspaceID, azlogs.QueryBody{Query: &query, Timespan: &timespan})
 	if err != nil {
 		return nil, fmt.Errorf("failed to query Log Analytics workspace %s: %w", workspaceID, err)

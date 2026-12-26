@@ -185,3 +185,19 @@ func TestAzlogsClientQueryRejectsInvalidRange(t *testing.T) {
 		t.Errorf("Query() with an empty range returned no error")
 	}
 }
+
+func TestQueryKeepsFractionalSeconds(t *testing.T) {
+	start := time.Date(2026, 1, 10, 3, 0, 0, 500000000, time.UTC)
+	end := time.Date(2026, 1, 10, 4, 0, 0, 250000000, time.UTC)
+	var got azlogs.TimeInterval
+	client := newAzlogsClient(func(ctx context.Context, workspaceID string, body azlogs.QueryBody) (azlogs.QueryWorkspaceResponse, error) {
+		got = *body.Timespan
+		return azlogs.QueryWorkspaceResponse{QueryResults: azlogs.QueryResults{Tables: []azlogs.Table{{Columns: []azlogs.Column{}, Rows: []azlogs.Row{}}}}}, nil
+	})
+	if _, err := client.Query(context.Background(), "workspace", "AKSAudit", start, end); err != nil {
+		t.Fatalf("Query() returned an unexpected error: %v", err)
+	}
+	if want := azlogs.TimeInterval("2026-01-10T03:00:00.5Z/2026-01-10T04:00:00.25Z"); got != want {
+		t.Errorf("timespan = %q, want %q", got, want)
+	}
+}
