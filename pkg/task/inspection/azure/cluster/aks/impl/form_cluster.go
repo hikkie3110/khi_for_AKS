@@ -16,6 +16,7 @@ package aks_impl
 
 import (
 	"context"
+	"strings"
 
 	"github.com/GoogleCloudPlatform/khi/pkg/core/inspection/formtask"
 	inspectionmetadata "github.com/GoogleCloudPlatform/khi/pkg/core/inspection/metadata"
@@ -48,6 +49,10 @@ var inputClusterTask = formtask.DefineTextForm(
 				return "", nil
 			},
 			Converter: func(ctx context.Context, value string) (aks.ClusterIdentity, error) {
+				// The empty default value must be converted without an error to show the form before the user fills it.
+				if strings.TrimSpace(value) == "" {
+					return aks.ClusterIdentity{}, nil
+				}
 				return aks.ParseClusterIdentity(value)
 			},
 			Hint: func(ctx context.Context, value string, convertedValue any) (string, inspectionmetadata.ParameterHintType, error) {

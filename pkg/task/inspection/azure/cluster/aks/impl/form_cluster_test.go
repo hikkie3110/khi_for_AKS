@@ -29,6 +29,21 @@ func TestInputCluster(t *testing.T) {
 
 	form_task_test.TestTextForms(t, "cluster", inputClusterTask, []*form_task_test.TextFormTestCase{
 		{
+			Name:          "with an empty value",
+			Input:         "",
+			ExpectedValue: aks.ClusterIdentity{},
+			ExpectedFormField: inspectionmetadata.TextParameterFormField{
+				ParameterFormFieldBase: inspectionmetadata.ParameterFormFieldBase{
+					Label:       expectedLabel,
+					Description: expectedDescription,
+					Hint:        `"" is not a valid AKS cluster name. It must start with an alphanumeric character and contain only alphanumeric characters, underscores and hyphens (up to 63 characters)`,
+					HintType:    inspectionmetadata.Error,
+				},
+				Suggestions:      []string{},
+				ValidationTiming: inspectionmetadata.Change,
+			},
+		},
+		{
 			Name:          "with a cluster name",
 			Input:         "my-cluster",
 			ExpectedValue: aks.ClusterIdentity{Name: "my-cluster"},
