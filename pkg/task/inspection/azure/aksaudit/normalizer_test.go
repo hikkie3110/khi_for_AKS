@@ -209,3 +209,46 @@ func TestNormalizeRowFallsBackToTimeGenerated(t *testing.T) {
 		t.Errorf("timestamp = %v, want %v", timestamp, want)
 	}
 }
+
+func TestNormalizeRowDropsNonObjectManifests(t *testing.T) {
+	data, _, ok, err := NormalizeRow(loganalytics.Row{
+		"Stage":             "ResponseComplete",
+		"StageReceivedTime": "2026-01-10T03:00:00Z",
+		"RequestObject":     "Request body is too large and omitted",
+		"ResponseObject":    `{"kind":"Pod","metadata":{"name":"nginx"}}`,
+	})
+	if err != nil || !ok {
+		t.Fatalf("NormalizeRow() = ok %v, err %v", ok, err)
+	}
+	reader := structured.NewNodeReader(structured.NewDefaultLazyJSONBlockStore().NewBuilder(1, 1024).Add(data))
+	if reader.Has(structured.CompileFieldPath("requestObject")) {
+		t.Errorf("requestObject must be omitted when it is not a JSON object: %s", data)
+	}
+	if got := reader.ReadStringOrDefault(structured.CompileFieldPath("responseObject.metadata.name"), ""); got != "nginx" {
+		t.Errorf("responseObject.metadata.name = %q, want nginx", got)
+	}
+}
+
+func TestNormalizeRowKeepsLargeIntegers(t *testing.T) {
+	data, _, ok, err := NormalizeRow(loganalytics.Row{
+		"Stage":             "ResponseComplete",
+		"StageReceivedTime": "2026-01-10T03:00:00Z",
+		"ResponseObject":    `{"kind":"ConfigMap","metadata":{"generation":9007199254740993}}`,
+	})
+	if err != nil || !ok {
+		t.Fatalf("NormalizeRow() = ok %v, err %v", ok, err)
+	}
+	var decoded struct {
+		ResponseObject struct {
+			Metadata struct {
+				Generation json.Number `json:"generation"`
+			} `json:"metadata"`
+		} `json:"responseObject"`
+	}
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		t.Fatal(err)
+	}
+	if got := decoded.ResponseObject.Metadata.Generation.String(); got != "9007199254740993" {
+		t.Errorf("generation = %s, want 9007199254740993", got)
+	}
+}

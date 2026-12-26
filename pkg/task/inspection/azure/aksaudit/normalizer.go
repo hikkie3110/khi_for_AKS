@@ -29,23 +29,25 @@ const responseCompleteStage = "ResponseComplete"
 var resourceSpecificColumns = []struct {
 	column string
 	field  string
+	// objectOnly drops values that are not JSON objects, such as the placeholder string Azure stores in place of an oversized manifest.
+	objectOnly bool
 }{
-	{"Level", "level"},
-	{"AuditId", "auditID"},
-	{"Stage", "stage"},
-	{"RequestUri", "requestURI"},
-	{"Verb", "verb"},
-	{"User", "user"},
-	{"ImpersonatedUser", "impersonatedUser"},
-	{"SourceIps", "sourceIPs"},
-	{"UserAgent", "userAgent"},
-	{"ObjectRef", "objectRef"},
-	{"ResponseStatus", "responseStatus"},
-	{"RequestObject", "requestObject"},
-	{"ResponseObject", "responseObject"},
-	{"RequestReceivedTime", "requestReceivedTimestamp"},
-	{"StageReceivedTime", "stageTimestamp"},
-	{"Annotations", "annotations"},
+	{"Level", "level", false},
+	{"AuditId", "auditID", false},
+	{"Stage", "stage", false},
+	{"RequestUri", "requestURI", false},
+	{"Verb", "verb", false},
+	{"User", "user", false},
+	{"ImpersonatedUser", "impersonatedUser", false},
+	{"SourceIps", "sourceIPs", false},
+	{"UserAgent", "userAgent", false},
+	{"ObjectRef", "objectRef", false},
+	{"ResponseStatus", "responseStatus", false},
+	{"RequestObject", "requestObject", true},
+	{"ResponseObject", "responseObject", true},
+	{"RequestReceivedTime", "requestReceivedTimestamp", false},
+	{"StageReceivedTime", "stageTimestamp", false},
+	{"Annotations", "annotations", false},
 }
 
 // NormalizeRow converts a row of AKSAudit, AKSAuditAdmin or AzureDiagnostics (kube-audit, kube-audit-admin) into a kube-apiserver audit event JSON.
@@ -70,6 +72,9 @@ func normalizeResourceSpecificRow(row loganalytics.Row) ([]byte, time.Time, bool
 		decoded, err := decodeDynamic(value)
 		if err != nil {
 			return nil, time.Time{}, false, fmt.Errorf("failed to decode the column %s: %w", c.column, err)
+		}
+		if _, isObject := decoded.(map[string]any); c.objectOnly && !isObject {
+			continue
 		}
 		if decoded != nil {
 			event[c.field] = decoded
@@ -131,9 +136,15 @@ func decodeDynamic(value any) (any, error) {
 	if trimmed[0] != '{' && trimmed[0] != '[' {
 		return text, nil
 	}
+	// UseNumber keeps integers in manifests exactly instead of rounding them through float64.
+	decoder := json.NewDecoder(strings.NewReader(trimmed))
+	decoder.UseNumber()
 	var decoded any
-	if err := json.Unmarshal([]byte(trimmed), &decoded); err != nil {
+	if err := decoder.Decode(&decoded); err != nil {
 		return nil, err
+	}
+	if decoder.More() {
+		return nil, fmt.Errorf("unexpected data after the JSON value")
 	}
 	return decoded, nil
 }
