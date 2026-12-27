@@ -22,6 +22,7 @@ import (
 
 	"github.com/GoogleCloudPlatform/khi/pkg/api/azure/loganalytics"
 	"github.com/GoogleCloudPlatform/khi/pkg/common/structured"
+	"github.com/GoogleCloudPlatform/khi/pkg/task/inspection/azure/azurecommon"
 	"github.com/GoogleCloudPlatform/khi/pkg/task/inspection/azure/cluster/aks"
 	"github.com/GoogleCloudPlatform/khi/pkg/task/inspection/common/k8saudit"
 )
@@ -141,7 +142,7 @@ func BuildQuery(cluster aks.ClusterIdentity) (string, error) {
 // NormalizeRow converts a KubeEvents row to JSON keeping the column names.
 // The timestamp is LastSeen, the last time the event occurred, falling back to TimeGenerated.
 func NormalizeRow(row loganalytics.Row) (data []byte, timestamp time.Time, ok bool, err error) {
-	timestamp, err = readTimestamp(row, "LastSeen", "TimeGenerated")
+	timestamp, err = azurecommon.ReadRowTimestamp(row, "LastSeen", "TimeGenerated")
 	if err != nil {
 		return nil, time.Time{}, false, err
 	}
@@ -150,33 +151,4 @@ func NormalizeRow(row loganalytics.Row) (data []byte, timestamp time.Time, ok bo
 		return nil, time.Time{}, false, fmt.Errorf("failed to encode the KubeEvents row: %w", err)
 	}
 	return data, timestamp, true, nil
-}
-
-// readTimestamp reads the first non-empty datetime column from the given columns.
-func readTimestamp(row loganalytics.Row, columns ...string) (time.Time, error) {
-	for _, column := range columns {
-		value, found := row[column]
-		if !found || value == nil {
-			continue
-		}
-		switch v := value.(type) {
-		case time.Time:
-			if v.IsZero() {
-				continue
-			}
-			return v, nil
-		case string:
-			if v == "" {
-				continue
-			}
-			timestamp, err := time.Parse(time.RFC3339Nano, v)
-			if err != nil {
-				return time.Time{}, fmt.Errorf("failed to parse the column %s %q: %w", column, v, err)
-			}
-			return timestamp, nil
-		default:
-			return time.Time{}, fmt.Errorf("the column %s has an unsupported type %T", column, value)
-		}
-	}
-	return time.Time{}, fmt.Errorf("none of the columns %v has a timestamp", columns)
 }
