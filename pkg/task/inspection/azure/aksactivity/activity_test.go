@@ -177,3 +177,39 @@ func TestExtractActivityLogOperationNames(t *testing.T) {
 		t.Error("ExtractActivityLog() returned no error for a non-AKS resource")
 	}
 }
+
+func TestNormalizeRowProperties(t *testing.T) {
+	testCases := []struct {
+		desc           string
+		row            loganalytics.Row
+		wantProperties bool
+	}{
+		{desc: "Properties_d as a JSON string", row: loganalytics.Row{"Properties_d": `{"statusCode":"OK"}`}, wantProperties: true},
+		{desc: "Properties_d as an object", row: loganalytics.Row{"Properties_d": map[string]any{"statusCode": "OK"}}, wantProperties: true},
+		{desc: "Properties only", row: loganalytics.Row{"Properties": `{"statusCode":"OK"}`}, wantProperties: true},
+		{desc: "Properties_d not an object", row: loganalytics.Row{"Properties_d": "not a JSON", "Properties": "[1]"}, wantProperties: false},
+		{desc: "no properties", row: loganalytics.Row{}, wantProperties: false},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.desc, func(t *testing.T) {
+			tc.row["TimeGenerated"] = "2026-01-10T03:00:00Z"
+			tc.row["_ResourceId"] = "/subscriptions/s/resourcegroups/rg/providers/microsoft.containerservice/managedclusters/aks"
+			data, _, _, err := NormalizeRow(tc.row)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := ExtractActivityLog(structured.NewNodeReader(structured.NewLazyJSONNodeFromBytes(structured.NewDefaultLazyJSONBlockStore(), data)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if (got.Properties != nil) != tc.wantProperties {
+				t.Errorf("Properties = %v, want present: %v", got.Properties, tc.wantProperties)
+			}
+			if got.Properties != nil {
+				if status := structured.NewNodeReader(got.Properties).ReadStringOrDefault(structured.CompileFieldPath("statusCode"), ""); status != "OK" {
+					t.Errorf("statusCode = %q, want OK", status)
+				}
+			}
+		})
+	}
+}

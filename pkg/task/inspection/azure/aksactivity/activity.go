@@ -146,7 +146,7 @@ func ExtractActivityLog(reader *structured.NodeReader) (ActivityLogFieldSet, err
 	} else {
 		result.Operation = strings.ToLower(result.OperationName)
 	}
-	if properties, err := reader.GetReader(pathProperties); err == nil {
+	if properties, err := reader.GetReader(pathProperties); err == nil && properties.Node.Type() == structured.MapNodeType {
 		result.Properties = properties.Node
 	}
 	return result, nil
@@ -164,7 +164,8 @@ func BuildQuery(cluster aks.ClusterIdentity) (string, error) {
 }
 
 // NormalizeRow converts an AzureActivity row to JSON keeping the column names.
-// Properties, a JSON string column, is decoded into Properties_d when Properties_d is missing so that it is shown as a structured body.
+// Properties_d is set to the JSON object decoded from Properties_d or Properties because Log Analytics returns dynamic columns as JSON strings,
+// and it is removed when neither of them is a JSON object so that it can be used as a resource body.
 func NormalizeRow(row loganalytics.Row) (data []byte, timestamp time.Time, ok bool, err error) {
 	timestamp, err = azurecommon.ReadRowTimestamp(row, "TimeGenerated")
 	if err != nil {
@@ -174,11 +175,20 @@ func NormalizeRow(row loganalytics.Row) (data []byte, timestamp time.Time, ok bo
 	for column, value := range row {
 		normalized[column] = value
 	}
-	if properties, isString := row["Properties"].(string); isString && row["Properties_d"] == nil && properties != "" {
-		var decoded any
-		if err := json.Unmarshal([]byte(properties), &decoded); err == nil {
-			normalized["Properties_d"] = decoded
+	properties := row["Properties_d"]
+	if properties == nil {
+		properties = row["Properties"]
+	}
+	if text, isString := properties.(string); isString {
+		var decoded map[string]any
+		if err := json.Unmarshal([]byte(text), &decoded); err == nil {
+			properties = decoded
 		}
+	}
+	if _, isObject := properties.(map[string]any); isObject {
+		normalized["Properties_d"] = properties
+	} else {
+		delete(normalized, "Properties_d")
 	}
 	data, err = json.Marshal(normalized)
 	if err != nil {
