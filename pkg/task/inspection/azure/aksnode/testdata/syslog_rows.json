@@ -1,0 +1,25 @@
+[
+  {
+    "TimeGenerated": "2026-01-10T03:20:05Z",
+    "EventTime": "2026-01-10T03:20:01.5Z",
+    "Computer": "aks-nodepool1-12345678-vmss000000",
+    "HostName": "aks-nodepool1-12345678-vmss000000",
+    "Facility": "daemon",
+    "SeverityLevel": "info",
+    "ProcessName": "kubelet",
+    "ProcessID": 1234,
+    "SyslogMessage": "E0110 03:20:01.500000    1234 pod_workers.go:1300] \"Error syncing pod, skipping\" err=\"failed to \\\"StartContainer\\\" for \\\"web\\\" with CrashLoopBackOff\" pod=\"default/web-7d9f8b6c5d-abcde\"",
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-aks/providers/microsoft.containerservice/managedclusters/my-aks"
+  },
+  {
+    "TimeGenerated": "2026-01-10T03:19:05Z",
+    "EventTime": "",
+    "Computer": "",
+    "HostName": "aks-nodepool1-12345678-vmss000001",
+    "Facility": "daemon",
+    "SeverityLevel": "warning",
+    "ProcessName": "containerd",
+    "SyslogMessage": "time=\"2026-01-10T03:19:04Z\" level=warning msg=\"cleanup warnings\" namespace=k8s.io",
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-aks/providers/microsoft.containerservice/managedclusters/my-aks"
+  }
+]
