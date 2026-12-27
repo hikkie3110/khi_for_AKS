@@ -34,6 +34,10 @@ import (
 	"github.com/GoogleCloudPlatform/khi/pkg/task/inspection/inspectioncore"
 )
 
+// IngestionDelayMargin is added to the end of the TimeGenerated range of queries filtering rows by another timestamp column.
+// TimeGenerated is the time a row was collected, which can be later than the time the log was written on the cluster.
+const IngestionDelayMargin = 15 * time.Minute
+
 // LogAnalyticsQuery is a KQL query to run against a Log Analytics workspace.
 type LogAnalyticsQuery struct {
 	// WorkspaceID is the Log Analytics workspace ID (customer ID).

@@ -131,12 +131,16 @@ func ExtractKubeEvent(reader *structured.NodeReader) (KubeEventFieldSet, error) 
 	}, nil
 }
 
-// BuildQuery returns the KQL query reading the KubeEvents rows of the cluster.
-func BuildQuery(cluster aks.ClusterIdentity) (string, error) {
+// BuildQuery returns the KQL query reading the KubeEvents rows of the cluster that occurred in [start, end).
+// The rows are filtered by LastSeen, the timestamp used on timelines, because TimeGenerated is the later collection time.
+func BuildQuery(cluster aks.ClusterIdentity, start, end time.Time) (string, error) {
 	if cluster.Name == "" {
 		return "", fmt.Errorf("cluster name must not be empty")
 	}
-	return fmt.Sprintf("KubeEvents\n| where %s\n| where isnotempty(ObjectKind)", cluster.ResourceIDFilter()), nil
+	return fmt.Sprintf(
+		"KubeEvents\n| where %s\n| where isnotempty(ObjectKind)\n| extend KHITimestamp = coalesce(LastSeen, TimeGenerated)\n| where KHITimestamp >= %s and KHITimestamp < %s\n| project-away KHITimestamp",
+		cluster.ResourceIDFilter(), azurecommon.KQLDateTime(start), azurecommon.KQLDateTime(end),
+	), nil
 }
 
 // NormalizeRow converts a KubeEvents row to JSON keeping the column names.

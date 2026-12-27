@@ -53,7 +53,10 @@ func TestBuildQuery(t *testing.T) {
 			cluster: aks.ClusterIdentity{Name: "my-aks"},
 			want: `KubeEvents
 | where _ResourceId endswith "/providers/microsoft.containerservice/managedclusters/my-aks"
-| where isnotempty(ObjectKind)`,
+| where isnotempty(ObjectKind)
+| extend KHITimestamp = coalesce(LastSeen, TimeGenerated)
+| where KHITimestamp >= datetime(2026-01-10T03:00:00Z) and KHITimestamp < datetime(2026-01-10T04:00:00Z)
+| project-away KHITimestamp`,
 		},
 		{
 			desc: "resource ID",
@@ -63,7 +66,10 @@ func TestBuildQuery(t *testing.T) {
 			},
 			want: `KubeEvents
 | where _ResourceId =~ "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-aks/providers/Microsoft.ContainerService/managedClusters/my-aks"
-| where isnotempty(ObjectKind)`,
+| where isnotempty(ObjectKind)
+| extend KHITimestamp = coalesce(LastSeen, TimeGenerated)
+| where KHITimestamp >= datetime(2026-01-10T03:00:00Z) and KHITimestamp < datetime(2026-01-10T04:00:00Z)
+| project-away KHITimestamp`,
 		},
 		{
 			desc:    "empty cluster",
@@ -73,7 +79,7 @@ func TestBuildQuery(t *testing.T) {
 	}
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
-			got, err := BuildQuery(tc.cluster)
+			got, err := BuildQuery(tc.cluster, time.Date(2026, 1, 10, 3, 0, 0, 0, time.UTC), time.Date(2026, 1, 10, 4, 0, 0, 0, time.UTC))
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("BuildQuery() error = %v, wantErr %v", err, tc.wantErr)
 			}

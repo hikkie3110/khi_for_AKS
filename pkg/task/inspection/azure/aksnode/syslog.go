@@ -98,12 +98,16 @@ func ExtractSyslog(reader *structured.NodeReader) (SyslogFieldSet, error) {
 	return result, nil
 }
 
-// BuildQuery returns the KQL query reading the Syslog rows of the nodes of the cluster.
-func BuildQuery(cluster aks.ClusterIdentity) (string, error) {
+// BuildQuery returns the KQL query reading the Syslog rows of the nodes of the cluster written in [start, end).
+// The rows are filtered by EventTime, the timestamp used on timelines, because TimeGenerated is the later collection time.
+func BuildQuery(cluster aks.ClusterIdentity, start, end time.Time) (string, error) {
 	if cluster.Name == "" {
 		return "", fmt.Errorf("cluster name must not be empty")
 	}
-	return fmt.Sprintf("Syslog\n| where %s", cluster.ResourceIDFilter()), nil
+	return fmt.Sprintf(
+		"Syslog\n| where %s\n| extend KHITimestamp = coalesce(EventTime, TimeGenerated)\n| where KHITimestamp >= %s and KHITimestamp < %s\n| project-away KHITimestamp",
+		cluster.ResourceIDFilter(), azurecommon.KQLDateTime(start), azurecommon.KQLDateTime(end),
+	), nil
 }
 
 // NormalizeRow converts a Syslog row to JSON keeping the column names.

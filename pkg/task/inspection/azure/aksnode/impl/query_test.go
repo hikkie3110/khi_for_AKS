@@ -36,10 +36,12 @@ import (
 type fakeClient struct {
 	rows    []loganalytics.Row
 	queries []string
+	ends    []time.Time
 }
 
 func (f *fakeClient) Query(ctx context.Context, workspaceID string, query string, start time.Time, end time.Time) ([]loganalytics.Row, error) {
 	f.queries = append(f.queries, query)
+	f.ends = append(f.ends, end)
 	return f.rows, nil
 }
 
@@ -66,9 +68,12 @@ func TestSyslogQueryTask(t *testing.T) {
 	if err != nil {
 		t.Fatalf("syslogQueryTask returned an unexpected error: %v", err)
 	}
-	wantQuery, err := aksnode.BuildQuery(cluster)
+	wantQuery, err := aksnode.BuildQuery(cluster, end.Add(-time.Hour), end)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if diff := cmp.Diff([]time.Time{end.Add(azurecommon.IngestionDelayMargin)}, client.ends); diff != "" {
+		t.Errorf("query end time mismatch (-want +got):\n%s", diff)
 	}
 	if diff := cmp.Diff([]string{wantQuery}, client.queries); diff != "" {
 		t.Errorf("queries mismatch (-want +got):\n%s", diff)

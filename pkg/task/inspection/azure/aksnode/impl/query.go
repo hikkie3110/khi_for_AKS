@@ -34,7 +34,7 @@ var syslogQueryTask = azurecommon.DefineLogAnalyticsQueryTask(
 		cluster := coretask.Use(b, aks.InputClusterTaskID.Ref())
 		return azurecommon.LogAnalyticsQuerySource{
 			Query: func(ctx context.Context) (azurecommon.LogAnalyticsQuery, error) {
-				query, err := aksnode.BuildQuery(cluster.Get(ctx))
+				query, err := aksnode.BuildQuery(cluster.Get(ctx), startTime.Get(ctx), endTime.Get(ctx))
 				if err != nil {
 					return azurecommon.LogAnalyticsQuery{}, err
 				}
@@ -42,7 +42,7 @@ var syslogQueryTask = azurecommon.DefineLogAnalyticsQueryTask(
 					WorkspaceID: workspaceID.Get(ctx),
 					Query:       query,
 					StartTime:   startTime.Get(ctx),
-					EndTime:     endTime.Get(ctx),
+					EndTime:     endTime.Get(ctx).Add(azurecommon.IngestionDelayMargin),
 				}, nil
 			},
 			Converter: aksnode.NormalizeRow,

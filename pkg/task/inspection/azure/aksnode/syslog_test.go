@@ -30,16 +30,19 @@ import (
 )
 
 func TestBuildQuery(t *testing.T) {
-	got, err := BuildQuery(aks.ClusterIdentity{Name: "my-aks"})
+	got, err := BuildQuery(aks.ClusterIdentity{Name: "my-aks"}, time.Date(2026, 1, 10, 3, 0, 0, 0, time.UTC), time.Date(2026, 1, 10, 4, 0, 0, 0, time.UTC))
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := `Syslog
-| where _ResourceId endswith "/providers/microsoft.containerservice/managedclusters/my-aks"`
+| where _ResourceId endswith "/providers/microsoft.containerservice/managedclusters/my-aks"
+| extend KHITimestamp = coalesce(EventTime, TimeGenerated)
+| where KHITimestamp >= datetime(2026-01-10T03:00:00Z) and KHITimestamp < datetime(2026-01-10T04:00:00Z)
+| project-away KHITimestamp`
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("BuildQuery() mismatch (-want +got):\n%s", diff)
 	}
-	if _, err := BuildQuery(aks.ClusterIdentity{}); err == nil {
+	if _, err := BuildQuery(aks.ClusterIdentity{}, time.Time{}, time.Time{}); err == nil {
 		t.Error("BuildQuery() returned no error for an empty cluster")
 	}
 }
