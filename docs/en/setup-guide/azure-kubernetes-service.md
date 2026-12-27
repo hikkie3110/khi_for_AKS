@@ -1,9 +1,9 @@
 # Using KHI with Azure Kubernetes Service (AKS)
 
-KHI reads AKS audit logs from an Azure Monitor Log Analytics workspace and visualizes them on timelines with the same parser used for GKE and OSS Kubernetes clusters.
+KHI reads AKS audit logs and Kubernetes events from an Azure Monitor Log Analytics workspace and visualizes them on timelines with the same parser used for GKE and OSS Kubernetes clusters.
 
 > [!NOTE]
-> The AKS support is in preview. Only the Kubernetes audit logs are supported for now.
+> The AKS support is in preview. The Kubernetes audit logs and the Kubernetes events are supported for now.
 
 ## 1. Send AKS audit logs to a Log Analytics workspace
 
@@ -26,11 +26,23 @@ az monitor diagnostic-settings create \
 
 The Azure diagnostics mode is also supported, but the `log_s` column may be truncated for large requests and these logs are skipped.
 
-## 2. Grant permissions
+## 2. (Optional) Collect Kubernetes events with Container insights
+
+Kubernetes events are read from the `KubeEvents` table that [Container insights](https://learn.microsoft.com/azure/azure-monitor/containers/kubernetes-monitoring-enable) writes to the same workspace.
+
+```bash
+az aks enable-addons -a monitoring -g <resource group> -n <cluster name> \
+  --workspace-resource-id "<workspace resource ID>"
+```
+
+Container insights collects only `Warning` events by default. To include `Normal` events (such as `Scheduled` and `ScalingReplicaSet`), set `kube_events.normal_events_collect_enabled` in the [agent ConfigMap](https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-data-collection-configmap).
+The **Kubernetes Event Logs** feature adds each event to the timeline of its involved object. Because `KubeEvents` has no API version column, the events of non built-in kinds are shown under the `unknown` API version.
+
+## 3. Grant permissions
 
 The identity running KHI needs the **Log Analytics Reader** role (or any role with `Microsoft.OperationalInsights/workspaces/query/*/read`) on the workspace.
 
-## 3. Provide credentials to KHI
+## 4. Provide credentials to KHI
 
 KHI uses [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/go/sdk/authentication/credential-chains#defaultazurecredential-overview), which tries environment variables, workload identity, managed identity, Azure CLI and Azure Developer CLI in this order.
 
@@ -45,7 +57,7 @@ docker run -p 127.0.0.1:8080:8080 \
   <KHI image>
 ```
 
-## 4. Run the inspection
+## 5. Run the inspection
 
 1. Select **Azure Kubernetes Service** on the inspection type dialog.
 2. Fill the parameters:

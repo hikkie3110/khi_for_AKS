@@ -124,7 +124,7 @@ gcr.io/kubernetes-history-inspector/release:latest
   - Cloud Asset Inventory (Supplementary: used optionally to reconstruct initial state snapshots for pre-existing resources)
 
 - Microsoft Azure (preview)
-  - Azure Monitor Logs (Log Analytics workspace): AKS audit logs (`AKSAuditAdmin`, `AKSAudit`, `AzureDiagnostics`)
+  - Azure Monitor Logs (Log Analytics workspace): AKS audit logs (`AKSAuditAdmin`, `AKSAudit`, `AzureDiagnostics`), Kubernetes events (`KubeEvents`)
 
 - Other
   - Log file upload ([Tutorial](/docs/en/setup-guide/oss-kubernetes-clusters.md))
