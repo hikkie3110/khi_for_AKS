@@ -94,21 +94,6 @@ func ParseExportedAuditLogs(data []byte) (*ParseResult, error) {
 	}
 }
 
-func (r *ParseResult) addRecord(record json.RawMessage, header *diagnosticRecord) {
-	log, ok, err := readAuditEvent(record, header)
-	if err != nil {
-		r.SkippedRecords++
-		return
-	}
-	if !ok {
-		return
-	}
-	r.Logs = append(r.Logs, log)
-	if resourceID := strings.ToLower(header.ResourceID); resourceID != "" && !slices.Contains(r.ResourceIDs, resourceID) {
-		r.ResourceIDs = append(r.ResourceIDs, resourceID)
-	}
-}
-
 // VerifySingleCluster returns an error when the records come from more than one cluster.
 // KHI does not distinguish clusters in the uploaded file, so resources with the same name in different clusters would be merged.
 func (r *ParseResult) VerifySingleCluster() error {
@@ -149,4 +134,19 @@ func readAuditEvent(record json.RawMessage, header *diagnosticRecord) (log Expor
 		return ExportedAuditLog{}, false, fmt.Errorf("failed to parse the timestamp %q: %w", timestampText, err)
 	}
 	return ExportedAuditLog{Data: event, Timestamp: timestamp}, true, nil
+}
+
+func (r *ParseResult) addRecord(record json.RawMessage, header *diagnosticRecord) {
+	log, ok, err := readAuditEvent(record, header)
+	if err != nil {
+		r.SkippedRecords++
+		return
+	}
+	if !ok {
+		return
+	}
+	r.Logs = append(r.Logs, log)
+	if resourceID := strings.ToLower(header.ResourceID); resourceID != "" && !slices.Contains(r.ResourceIDs, resourceID) {
+		r.ResourceIDs = append(r.ResourceIDs, resourceID)
+	}
 }

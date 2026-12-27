@@ -32,10 +32,10 @@ var inputAuditLogFilesTask = formtask.DefineFileForm(
 	&exportedAuditLogFileVerifier{},
 )
 
+var _ upload.UploadFileVerifier = (*exportedAuditLogFileVerifier)(nil)
+
 // exportedAuditLogFileVerifier accepts the files ParseExportedAuditLogs can read, including JSON values spanning multiple lines, and that contain the logs of a single cluster.
 type exportedAuditLogFileVerifier struct{}
-
-var _ upload.UploadFileVerifier = (*exportedAuditLogFileVerifier)(nil)
 
 // Verify implements upload.UploadFileVerifier.
 func (v *exportedAuditLogFileVerifier) Verify(storeProvider upload.UploadFileStoreProvider, token upload.UploadToken) error {
