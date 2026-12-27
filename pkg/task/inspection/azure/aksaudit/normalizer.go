@@ -21,6 +21,7 @@ import (
 	"time"
 
 	"github.com/GoogleCloudPlatform/khi/pkg/api/azure/loganalytics"
+	"github.com/GoogleCloudPlatform/khi/pkg/task/inspection/azure/azurecommon"
 )
 
 const responseCompleteStage = "ResponseComplete"
@@ -83,7 +84,7 @@ func normalizeResourceSpecificRow(row loganalytics.Row) ([]byte, time.Time, bool
 	if stage, _ := event["stage"].(string); stage != responseCompleteStage {
 		return nil, time.Time{}, false, nil
 	}
-	timestamp, err := readTimestamp(row, "StageReceivedTime", "TimeGenerated")
+	timestamp, err := azurecommon.ReadRowTimestamp(row, "StageReceivedTime", "TimeGenerated")
 	if err != nil {
 		return nil, time.Time{}, false, err
 	}
@@ -116,7 +117,7 @@ func normalizeAzureDiagnosticsRow(row loganalytics.Row, raw any) ([]byte, time.T
 		}
 		return []byte(text), timestamp, true, nil
 	}
-	timestamp, err := readTimestamp(row, "TimeGenerated")
+	timestamp, err := azurecommon.ReadRowTimestamp(row, "TimeGenerated")
 	if err != nil {
 		return nil, time.Time{}, false, err
 	}
@@ -156,30 +157,4 @@ func decodeDynamic(value any) (any, error) {
 		return nil, fmt.Errorf("unexpected data after the JSON value")
 	}
 	return decoded, nil
-}
-
-// readTimestamp reads the first non-empty datetime column from the given columns.
-func readTimestamp(row loganalytics.Row, columns ...string) (time.Time, error) {
-	for _, column := range columns {
-		value, found := row[column]
-		if !found || value == nil {
-			continue
-		}
-		switch v := value.(type) {
-		case time.Time:
-			return v, nil
-		case string:
-			if v == "" {
-				continue
-			}
-			timestamp, err := time.Parse(time.RFC3339Nano, v)
-			if err != nil {
-				return time.Time{}, fmt.Errorf("failed to parse the column %s %q: %w", column, v, err)
-			}
-			return timestamp, nil
-		default:
-			return time.Time{}, fmt.Errorf("the column %s has an unsupported type %T", column, value)
-		}
-	}
-	return time.Time{}, fmt.Errorf("none of the columns %v has a timestamp", columns)
 }

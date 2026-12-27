@@ -1,0 +1,35 @@
+[
+  {
+    "TimeGenerated": "2026-01-10T03:20:01.250Z",
+    "Computer": "aks-nodepool1-12345678-vmss000000",
+    "ContainerId": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+    "ContainerName": "web",
+    "PodName": "web-7d9f8b6c5d-abcde",
+    "PodNamespace": "default",
+    "LogMessage": "{\"level\":\"error\",\"msg\":\"failed to connect to database\",\"retry\":3}",
+    "LogSource": "stderr",
+    "LogLevel": "error",
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-aks/providers/microsoft.containerservice/managedclusters/my-aks"
+  },
+  {
+    "TimeGenerated": "2026-01-10T03:20:00Z",
+    "Computer": "aks-nodepool1-12345678-vmss000000",
+    "ContainerName": "web",
+    "PodName": "web-7d9f8b6c5d-abcde",
+    "PodNamespace": "default",
+    "LogMessage": "Listening on :8080",
+    "LogSource": "stdout",
+    "LogLevel": "info",
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-aks/providers/microsoft.containerservice/managedclusters/my-aks"
+  },
+  {
+    "TimeGenerated": "2026-01-10T03:19:00Z",
+    "Computer": "aks-nodepool1-12345678-vmss000001",
+    "ContainerName": "coredns",
+    "PodName": "coredns-5d78c9869d-xyz12",
+    "PodNamespace": "kube-system",
+    "LogMessage": {"msg": "plugin/reload: Running configuration SHA512", "level": "info"},
+    "LogSource": "stdout",
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-aks/providers/microsoft.containerservice/managedclusters/my-aks"
+  }
+]

@@ -17,6 +17,7 @@ package azurecommon
 import (
 	"regexp"
 	"strings"
+	"time"
 )
 
 var guidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
@@ -24,6 +25,11 @@ var guidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 // IsGUID returns true when the value is a GUID such as a Log Analytics workspace ID or an Azure subscription ID.
 func IsGUID(value string) bool {
 	return guidPattern.MatchString(value)
+}
+
+// KQLDateTime returns the time as a KQL datetime literal in UTC.
+func KQLDateTime(t time.Time) string {
+	return "datetime(" + t.UTC().Format(time.RFC3339Nano) + ")"
 }
 
 // QuoteKQLString returns the value as a double quoted KQL string literal.

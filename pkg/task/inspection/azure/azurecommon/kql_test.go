@@ -14,7 +14,10 @@
 
 package azurecommon
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestIsGUID(t *testing.T) {
 	testCases := []struct {
@@ -54,5 +57,12 @@ func TestQuoteKQLString(t *testing.T) {
 				t.Errorf("QuoteKQLString(%q) = %s, want %s", tc.value, got, tc.want)
 			}
 		})
+	}
+}
+
+func TestKQLDateTime(t *testing.T) {
+	got := KQLDateTime(time.Date(2026, 1, 10, 12, 30, 0, 500000000, time.FixedZone("JST", 9*60*60)))
+	if want := "datetime(2026-01-10T03:30:00.5Z)"; got != want {
+		t.Errorf("KQLDateTime() = %q, want %q", got, want)
 	}
 }

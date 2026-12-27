@@ -1,0 +1,49 @@
+[
+  {
+    "TimeGenerated": "2026-01-10T03:20:05.123Z",
+    "ClusterName": "my-aks",
+    "ClusterId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-aks/providers/Microsoft.ContainerService/managedClusters/my-aks",
+    "Computer": "aks-nodepool1-12345678-vmss000000",
+    "ObjectKind": "Pod",
+    "Namespace": "default",
+    "Name": "web-7d9f8b6c5d-abcde",
+    "Reason": "BackOff",
+    "Message": "Back-off restarting failed container web in pod web-7d9f8b6c5d-abcde_default(3f2a1b4c-5d6e-4f70-8a9b-0c1d2e3f4a5b)",
+    "KubeEventType": "Warning",
+    "SourceComponent": "kubelet",
+    "FirstSeen": "2026-01-10T03:10:00Z",
+    "LastSeen": "2026-01-10T03:19:58Z",
+    "Count": 12,
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-aks/providers/microsoft.containerservice/managedclusters/my-aks"
+  },
+  {
+    "TimeGenerated": "2026-01-10T03:15:05Z",
+    "ClusterName": "my-aks",
+    "ObjectKind": "Node",
+    "Namespace": "default",
+    "Name": "aks-nodepool1-12345678-vmss000001",
+    "Reason": "NodeNotReady",
+    "Message": "Node aks-nodepool1-12345678-vmss000001 status is now: NodeNotReady",
+    "KubeEventType": "Normal",
+    "SourceComponent": "node-controller",
+    "FirstSeen": "2026-01-10T03:14:30Z",
+    "LastSeen": "2026-01-10T03:14:30Z",
+    "Count": 1,
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-aks/providers/microsoft.containerservice/managedclusters/my-aks"
+  },
+  {
+    "TimeGenerated": "2026-01-10T03:12:05Z",
+    "ClusterName": "my-aks",
+    "ObjectKind": "Deployment",
+    "Namespace": "default",
+    "Name": "web",
+    "Reason": "ScalingReplicaSet",
+    "Message": "Scaled up replica set web-7d9f8b6c5d to 3",
+    "KubeEventType": "Normal",
+    "SourceComponent": "deployment-controller",
+    "FirstSeen": "2026-01-10T03:12:00Z",
+    "LastSeen": "",
+    "Count": 1,
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/rg-aks/providers/microsoft.containerservice/managedclusters/my-aks"
+  }
+]
