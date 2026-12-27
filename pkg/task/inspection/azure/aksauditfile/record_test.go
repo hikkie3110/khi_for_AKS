@@ -96,6 +96,28 @@ func TestParseExportedAuditLogs(t *testing.T) {
 			}
 		})
 	}
+	multiple, err := ParseExportedAuditLogs([]byte(`{"resourceId":"/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/A","time":"2026-01-10T03:00:00Z","category":"kube-audit","properties":{"log":"{\"stage\":\"ResponseComplete\"}"}}
+{"resourceId":"/subscriptions/s/resourcegroups/rg/providers/microsoft.containerservice/managedclusters/a","time":"2026-01-10T03:00:00Z","category":"kube-audit","properties":{"log":"{\"stage\":\"ResponseComplete\"}"}}
+{"resourceId":"/SUBSCRIPTIONS/S/RESOURCEGROUPS/RG/PROVIDERS/MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/B","time":"2026-01-10T03:00:00Z","category":"kube-audit","properties":{"log":"{\"stage\":\"ResponseComplete\"}"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diff := cmp.Diff([]string{
+		"/subscriptions/s/resourcegroups/rg/providers/microsoft.containerservice/managedclusters/a",
+		"/subscriptions/s/resourcegroups/rg/providers/microsoft.containerservice/managedclusters/b",
+	}, multiple.ResourceIDs); diff != "" {
+		t.Errorf("ResourceIDs mismatch (-want +got):\n%s", diff)
+	}
+	if multiple.VerifySingleCluster() == nil {
+		t.Error("VerifySingleCluster() returned no error for multiple clusters")
+	}
+	single, err := ParseExportedAuditLogs(pt1h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := single.VerifySingleCluster(); err != nil {
+		t.Errorf("VerifySingleCluster() returned an unexpected error: %v", err)
+	}
 	if _, err := ParseExportedAuditLogs([]byte(`{"records": [`)); err == nil {
 		t.Error("ParseExportedAuditLogs() returned no error for a broken JSON")
 	}

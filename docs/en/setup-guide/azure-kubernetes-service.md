@@ -110,10 +110,11 @@ KHI can also read the audit logs that a diagnostic setting archives to an Azure 
 
    ```bash
    az storage blob download-batch --account-name <storage account> --source insights-logs-kube-audit-admin \
-     --destination ./aks-audit --pattern '*/y=2026/m=01/d=10/h=0[3-5]/*' --auth-mode login
+     --destination ./aks-audit --auth-mode login \
+     --pattern 'resourceId=/SUBSCRIPTIONS/<SUBSCRIPTION ID>/RESOURCEGROUPS/<RESOURCE GROUP>/PROVIDERS/MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/<CLUSTER NAME>/y=2026/m=01/d=10/h=0[3-5]/*'
    find ./aks-audit -name PT1H.json | sort | xargs cat > aks-audit.json
    ```
 
-3. Select **Azure Kubernetes Service Log Files** on the inspection type dialog and upload the file.
+3. Select **Azure Kubernetes Service Log Files** on the inspection type dialog and upload the file. The file must contain the logs of one cluster because KHI does not distinguish clusters in the file; the upload is rejected otherwise. The resource ID in the pattern is in upper case as in the blob names.
 
 KHI reads the JSON Lines records (`properties.log` holds the audit event), the older `{"records": [...]}` format and raw kube-apiserver audit events. Records of other categories and truncated audit events are skipped.

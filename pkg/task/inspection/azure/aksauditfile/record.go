@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 )
@@ -40,6 +41,8 @@ type ParseResult struct {
 	Logs []ExportedAuditLog
 	// SkippedRecords is the number of records ignored because they are not kube-audit records or their audit events are malformed, e.g. truncated.
 	SkippedRecords int
+	// ResourceIDs are the distinct resource IDs of the records in lower case.
+	ResourceIDs []string
 }
 
 // diagnosticRecord holds the fields of a diagnostic log record or of a raw audit event.
@@ -47,6 +50,7 @@ type diagnosticRecord struct {
 	Records        []json.RawMessage `json:"records"`
 	Time           string            `json:"time"`
 	Category       string            `json:"category"`
+	ResourceID     string            `json:"resourceId"`
 	Properties     json.RawMessage   `json:"properties"`
 	Stage          string            `json:"stage"`
 	StageTimestamp string            `json:"stageTimestamp"`
@@ -96,9 +100,22 @@ func (r *ParseResult) addRecord(record json.RawMessage, header *diagnosticRecord
 		r.SkippedRecords++
 		return
 	}
-	if ok {
-		r.Logs = append(r.Logs, log)
+	if !ok {
+		return
 	}
+	r.Logs = append(r.Logs, log)
+	if resourceID := strings.ToLower(header.ResourceID); resourceID != "" && !slices.Contains(r.ResourceIDs, resourceID) {
+		r.ResourceIDs = append(r.ResourceIDs, resourceID)
+	}
+}
+
+// VerifySingleCluster returns an error when the records come from more than one cluster.
+// KHI does not distinguish clusters in the uploaded file, so resources with the same name in different clusters would be merged.
+func (r *ParseResult) VerifySingleCluster() error {
+	if len(r.ResourceIDs) > 1 {
+		return fmt.Errorf("the file contains the logs of multiple clusters %v; upload the logs of one cluster", r.ResourceIDs)
+	}
+	return nil
 }
 
 // readAuditEvent returns the audit event of a record. ok is false when the event is not in the ResponseComplete stage.

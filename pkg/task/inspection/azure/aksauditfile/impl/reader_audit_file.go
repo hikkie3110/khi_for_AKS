@@ -55,6 +55,9 @@ var auditLogFileReaderTask = inspectiontaskbase.DefineInspectionTask(
 			if err != nil {
 				return nil, fmt.Errorf("failed to parse the uploaded file: %w", err)
 			}
+			if err := parsed.VerifySingleCluster(); err != nil {
+				return nil, err
+			}
 			if parsed.SkippedRecords > 0 {
 				slog.WarnContext(ctx, "skipped records that are not audit events or are malformed", "count", parsed.SkippedRecords)
 			}

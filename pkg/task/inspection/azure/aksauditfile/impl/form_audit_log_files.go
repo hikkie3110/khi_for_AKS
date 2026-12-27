@@ -15,6 +15,9 @@
 package aksauditfile_impl
 
 import (
+	"fmt"
+	"io"
+
 	"github.com/GoogleCloudPlatform/khi/pkg/core/inspection/formtask"
 	"github.com/GoogleCloudPlatform/khi/pkg/server/upload"
 	"github.com/GoogleCloudPlatform/khi/pkg/task/inspection/azure/aksauditfile"
@@ -26,5 +29,31 @@ var inputAuditLogFilesTask = formtask.DefineFileForm(
 	1000,
 	"Exported Audit Log File",
 	`Upload a PT1H.json blob of the insights-logs-kube-audit or insights-logs-kube-audit-admin container, or blobs concatenated into a file`,
-	&upload.JSONLineUploadFileVerifier{MaxLineSizeInBytes: 1024 * 1024 * 1024},
+	&exportedAuditLogFileVerifier{},
 )
+
+// exportedAuditLogFileVerifier accepts the files ParseExportedAuditLogs can read, including JSON values spanning multiple lines, and that contain the logs of a single cluster.
+type exportedAuditLogFileVerifier struct{}
+
+var _ upload.UploadFileVerifier = (*exportedAuditLogFileVerifier)(nil)
+
+// Verify implements upload.UploadFileVerifier.
+func (v *exportedAuditLogFileVerifier) Verify(storeProvider upload.UploadFileStoreProvider, token upload.UploadToken) error {
+	reader, err := storeProvider.Read(token)
+	if err != nil {
+		return fmt.Errorf("failed to read the uploaded file: %w", err)
+	}
+	defer reader.Close()
+	data, err := io.ReadAll(reader)
+	if err != nil {
+		return fmt.Errorf("failed to read the uploaded file: %w", err)
+	}
+	parsed, err := aksauditfile.ParseExportedAuditLogs(data)
+	if err != nil {
+		return err
+	}
+	if len(parsed.Logs) == 0 {
+		return fmt.Errorf("the file has no kube-apiserver audit event in the ResponseComplete stage")
+	}
+	return parsed.VerifySingleCluster()
+}
