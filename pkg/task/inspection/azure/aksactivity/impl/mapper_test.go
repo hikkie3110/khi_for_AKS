@@ -163,6 +163,17 @@ func TestMapActivityLog(t *testing.T) {
 			},
 		},
 		{
+			desc: "cluster delete failed",
+			inputs: []input{
+				{start, cluster("delete", aksactivity.ActivityStatusStarted, "c5")},
+				{end, cluster("delete", aksactivity.ActivityStatusFailed, "c5")},
+			},
+			assert: func(t *testing.T, cs *khifilev6.TimelineChangeSet) {
+				testchangeset.AssertTimeline(t, cs).
+					HasRevision(clusterPath, &khifilev6.StagingRevision{VerbType: k8saudit.VerbUpdate, StateType: k8saudit.RevisionStateK8sClusterExisting, Principal: "admin@example.com", ChangedTime: end})
+			},
+		},
+		{
 			desc: "agent pool delete succeeded",
 			inputs: []input{
 				{start, pool("delete", aksactivity.ActivityStatusStarted, "p2")},

@@ -189,6 +189,7 @@ func mapActivityLog(ctx context.Context, l *log.Log, tracker *activityTracker) (
 }
 
 // addLifecycleRevision adds the revisions of the cluster or agent pool for successful writes and for deletions.
+// A failed deletion makes the resource existing again.
 func addLifecycleRevision(cs *khifilev6.TimelineChangeSet, tracker *activityTracker, targetPath *khifilev6.TimelinePath, fields aksactivity.ActivityLogFieldSet, timestamp time.Time) {
 	existing, deleting, deleted := k8saudit.RevisionStateK8sClusterExisting, k8saudit.RevisionStateK8sClusterDeleting, k8saudit.RevisionStateK8sClusterDeleted
 	existingLogNotFound := k8saudit.RevisionStateK8sClusterExistingLogNotFound
@@ -197,7 +198,8 @@ func addLifecycleRevision(cs *khifilev6.TimelineChangeSet, tracker *activityTrac
 		existingLogNotFound = k8saudit.RevisionStateK8sNodepoolExistingLogNotFound
 	}
 	switch {
-	case fields.Operation == "write" && fields.Status == aksactivity.ActivityStatusSucceeded:
+	case fields.Operation == "write" && fields.Status == aksactivity.ActivityStatusSucceeded,
+		fields.Operation == "delete" && fields.Status == aksactivity.ActivityStatusFailed && tracker.hasResourceRevision:
 		cs.AddRevision(targetPath, &khifilev6.StagingRevision{
 			VerbType:     k8saudit.VerbUpdate,
 			StateType:    existing,
