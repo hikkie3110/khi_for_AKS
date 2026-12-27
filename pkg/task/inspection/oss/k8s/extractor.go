@@ -17,6 +17,7 @@ package ossk8s
 import (
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/GoogleCloudPlatform/khi/pkg/common/structured"
@@ -123,6 +124,47 @@ func ExtractOSSK8sAuditLogError(reader *structured.NodeReader) (bool, error) {
 
 // ExtractOSSK8sAuditLog extracts k8saudit.K8sAuditLogFieldSet from OSS audit log entries.
 func ExtractOSSK8sAuditLog(reader *structured.NodeReader) (*k8saudit.K8sAuditLogFieldSet, error) {
+	return extractK8sAuditLog(reader, "cluster")
+}
+
+// NewK8sAuditLogExtractor returns a k8saudit.K8sAuditLogExtractor reading kube-apiserver audit events (audit.k8s.io/v1 Event) and assigning the given cluster name.
+func NewK8sAuditLogExtractor(clusterName string) k8saudit.K8sAuditLogExtractor {
+	return func(reader *structured.NodeReader) (*k8saudit.K8sAuditLogFieldSet, error) {
+		return extractK8sAuditLog(reader, clusterName)
+	}
+}
+
+// ResourceIdentity returns the ResourceIdentity representation of the involved object.
+func (o *OSSK8sEventFieldSet) ResourceIdentity() *k8saudit.ResourceIdentity {
+	return &k8saudit.ResourceIdentity{
+		APIVersion:      o.APIVersion,
+		Kind:            o.ResourceKind,
+		Name:            o.Resource,
+		Namespace:       o.Namespace,
+		SubresourceName: o.Subresource,
+	}
+}
+
+// ExtractOSSK8sEvent extracts event fields from `responseObject` of an Event log.
+func ExtractOSSK8sEvent(reader *structured.NodeReader) (OSSK8sEventFieldSet, error) {
+	if mock, ok := structured.GetMock[OSSK8sEventFieldSet](reader); ok {
+		return mock, nil
+	}
+	var result OSSK8sEventFieldSet
+	result.APIVersion = reader.ReadStringOrDefault(pathEventInvolvedAPIVersion, "core/v1")
+	if !strings.Contains(result.APIVersion, "/") {
+		result.APIVersion = "core/" + result.APIVersion
+	}
+	result.ResourceKind = strings.ToLower(reader.ReadStringOrDefault(pathEventInvolvedKind, "unknown"))
+	result.Namespace = reader.ReadStringOrDefault(pathEventInvolvedNamespace, "cluster-scope")
+	result.Resource = reader.ReadStringOrDefault(pathEventInvolvedName, "unknown")
+	result.Subresource = reader.ReadStringOrDefault(pathEventInvolvedSubresource, "")
+	result.Reason = reader.ReadStringOrDefault(pathEventReason, "???")
+	result.Message = reader.ReadStringOrDefault(pathEventMessage, "")
+	return result, nil
+}
+
+func extractK8sAuditLog(reader *structured.NodeReader, clusterName string) (*k8saudit.K8sAuditLogFieldSet, error) {
 	if cached, ok := structured.GetCache(reader, k8saudit.K8sAuditLogCacheKey); ok {
 		return cached, nil
 	}
@@ -154,10 +196,11 @@ func ExtractOSSK8sAuditLog(reader *structured.NodeReader) (*k8saudit.K8sAuditLog
 	result.PluralKind = kind
 	result.Namespace = namespace
 	result.SubresourceName = subresource
-	result.ClusterName = "cluster"
+	result.ClusterName = clusterName
 	result.Verb = verbStringToVerb(verb)
 
 	result.RequestURI = reader.ReadStringOrDefault(pathRequestURI, "")
+	result.IsDryRun = isDryRunRequestURI(result.RequestURI)
 	result.Principal = reader.ReadStringOrDefault(pathUserUsername, "unknown")
 	result.StatusCode = reader.ReadIntOrDefault(pathResponseStatusCode, 0)
 	result.StatusMessage = reader.ReadStringOrDefault(pathResponseStatusMessage, "")
@@ -167,36 +210,6 @@ func ExtractOSSK8sAuditLog(reader *structured.NodeReader) (*k8saudit.K8sAuditLog
 	result.ResourceName = k8saudit.ResolveResourceName(name, result.Request, result.Response)
 
 	structured.SetCache(reader, k8saudit.K8sAuditLogCacheKey, result)
-	return result, nil
-}
-
-// ResourceIdentity returns the ResourceIdentity representation of the involved object.
-func (o *OSSK8sEventFieldSet) ResourceIdentity() *k8saudit.ResourceIdentity {
-	return &k8saudit.ResourceIdentity{
-		APIVersion:      o.APIVersion,
-		Kind:            o.ResourceKind,
-		Name:            o.Resource,
-		Namespace:       o.Namespace,
-		SubresourceName: o.Subresource,
-	}
-}
-
-// ExtractOSSK8sEvent extracts event fields from `responseObject` of an Event log.
-func ExtractOSSK8sEvent(reader *structured.NodeReader) (OSSK8sEventFieldSet, error) {
-	if mock, ok := structured.GetMock[OSSK8sEventFieldSet](reader); ok {
-		return mock, nil
-	}
-	var result OSSK8sEventFieldSet
-	result.APIVersion = reader.ReadStringOrDefault(pathEventInvolvedAPIVersion, "core/v1")
-	if !strings.Contains(result.APIVersion, "/") {
-		result.APIVersion = "core/" + result.APIVersion
-	}
-	result.ResourceKind = strings.ToLower(reader.ReadStringOrDefault(pathEventInvolvedKind, "unknown"))
-	result.Namespace = reader.ReadStringOrDefault(pathEventInvolvedNamespace, "cluster-scope")
-	result.Resource = reader.ReadStringOrDefault(pathEventInvolvedName, "unknown")
-	result.Subresource = reader.ReadStringOrDefault(pathEventInvolvedSubresource, "")
-	result.Reason = reader.ReadStringOrDefault(pathEventReason, "???")
-	result.Message = reader.ReadStringOrDefault(pathEventMessage, "")
 	return result, nil
 }
 
@@ -233,4 +246,13 @@ func verbStringToVerb(verbStr string) *pb.Verb {
 	default:
 		return k8saudit.VerbUnknown
 	}
+}
+
+// isDryRunRequestURI returns true when the request URI has the dryRun query parameter (e.g. ?dryRun=All).
+func isDryRunRequestURI(requestURI string) bool {
+	parsed, err := url.Parse(requestURI)
+	if err != nil {
+		return false
+	}
+	return parsed.Query().Get("dryRun") != ""
 }

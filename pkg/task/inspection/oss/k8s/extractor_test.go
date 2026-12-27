@@ -830,3 +830,63 @@ objectRef:
 		}
 	})
 }
+
+func TestNewK8sAuditLogExtractor(t *testing.T) {
+	l := testlog.MustLogFromYAML(`
+auditID: "test-audit-id"
+verb: "delete"
+user:
+  username: "test-user"
+responseStatus:
+  code: 200
+objectRef:
+  apiVersion: "v1"
+  resource: "pods"
+  namespace: "default"
+  name: "test-pod"
+`)
+	got, err := NewK8sAuditLogExtractor("my-cluster")(l.NodeReader)
+	if err != nil {
+		t.Fatalf("NewK8sAuditLogExtractor()() returned unexpected error: %v", err)
+	}
+	want := k8saudit.K8sAuditLogFieldSet{
+		OperationID:  "test-audit-id",
+		IsFirst:      true,
+		IsLast:       true,
+		Principal:    "test-user",
+		StatusCode:   200,
+		APIVersion:   "core/v1",
+		PluralKind:   "pods",
+		Namespace:    "default",
+		ResourceName: "test-pod",
+		ClusterName:  "my-cluster",
+		Verb:         k8saudit.VerbDelete,
+	}
+	opts := []cmp.Option{
+		cmpopts.IgnoreFields(k8saudit.K8sAuditLogFieldSet{}, "Request", "Response"),
+		protocmp.Transform(),
+	}
+	if diff := cmp.Diff(want, *got, opts...); diff != "" {
+		t.Errorf("NewK8sAuditLogExtractor()() mismatch (-want +got):\n%s", diff)
+	}
+}
+
+func TestIsDryRunRequestURI(t *testing.T) {
+	testCases := []struct {
+		requestURI string
+		want       bool
+	}{
+		{requestURI: "/api/v1/namespaces/default/pods?dryRun=All", want: true},
+		{requestURI: "/apis/apps/v1/namespaces/default/deployments/web?dryRun=All&fieldManager=kubectl", want: true},
+		{requestURI: "/api/v1/namespaces/default/pods?fieldManager=kubectl", want: false},
+		{requestURI: "/api/v1/namespaces/default/pods", want: false},
+		{requestURI: "", want: false},
+	}
+	for _, tc := range testCases {
+		t.Run(tc.requestURI, func(t *testing.T) {
+			if got := isDryRunRequestURI(tc.requestURI); got != tc.want {
+				t.Errorf("isDryRunRequestURI(%q) = %v, want %v", tc.requestURI, got, tc.want)
+			}
+		})
+	}
+}

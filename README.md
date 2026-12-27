@@ -111,6 +111,9 @@ gcr.io/kubernetes-history-inspector/release:latest
   - [GDCV for Baremetal](https://cloud.google.com/kubernetes-engine/distributed-cloud/bare-metal/docs/concepts/about-bare-metal)
   - [GDCV for VMware](https://cloud.google.com/kubernetes-engine/distributed-cloud/vmware/docs/overview)
 
+- Microsoft Azure (preview)
+  - [Azure Kubernetes Service](https://learn.microsoft.com/azure/aks/what-is-aks) ([Setup guide](/docs/en/setup-guide/azure-kubernetes-service.md))
+
 - Other
   - kube-apiserver audit logs as JSONlines ([Tutorial](/docs/en/setup-guide/oss-kubernetes-clusters.md))
 
@@ -119,6 +122,9 @@ gcr.io/kubernetes-history-inspector/release:latest
 - Google Cloud
   - Cloud Logging (Primary log source for all clusters on Google Cloud)
   - Cloud Asset Inventory (Supplementary: used optionally to reconstruct initial state snapshots for pre-existing resources)
+
+- Microsoft Azure (preview)
+  - Azure Monitor Logs (Log Analytics workspace): AKS audit logs (`AKSAuditAdmin`, `AKSAudit`, `AzureDiagnostics`)
 
 - Other
   - Log file upload ([Tutorial](/docs/en/setup-guide/oss-kubernetes-clusters.md))
@@ -137,6 +143,10 @@ gcr.io/kubernetes-history-inspector/release:latest
 ### Google Cloud
 
 Read [Google Cloud Permissions & Configuration Guide](/docs/en/setup-guide/google-cloud-permissions.md).
+
+### Azure Kubernetes Service
+
+Read [Using KHI with Azure Kubernetes Service (AKS)](/docs/en/setup-guide/azure-kubernetes-service.md).
 
 ### OSS Kubernetes
 
