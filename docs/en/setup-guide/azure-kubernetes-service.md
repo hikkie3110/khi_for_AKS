@@ -38,7 +38,7 @@ az aks enable-addons -a monitoring -g <resource group> -n <cluster name> \
 
 | KHI feature | Table | Notes |
 |---|---|---|
-| Kubernetes Event Logs | `KubeEvents` | Enabled by default. |
+| Kubernetes Event Logs | `KubeEvents` | Disabled by default because the table exists only when Container insights is enabled. A query to a missing table fails the inspection. |
 | Kubernetes Container Logs | `ContainerLogV2` | Disabled by default because of its volume. Use **Namespaces (Container logs)** to limit the namespaces. Requires the ContainerLogV2 schema (default for new clusters). |
 | Kubernetes Node Logs | `Syslog` | Disabled by default. Requires `--enable-syslog`. Logs are shown per node and process (e.g. `kubelet`, `containerd`). |
 

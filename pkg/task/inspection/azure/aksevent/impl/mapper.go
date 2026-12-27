@@ -76,7 +76,7 @@ var logToTimelineMapperTask = inspectiontaskbase.DefineLogToTimelineMapperTask(
 		Title:          "Kubernetes Event Logs",
 		Description:    "Kubernetes Events (such as scheduling, scaling, and warnings) collected by Container insights into the KubeEvents table.",
 		Order:          2000,
-		DefaultEnabled: true,
+		DefaultEnabled: false,
 		Labels: []inspectioncore.FeatureLabel{
 			inspectioncore.DomainCoreKubernetes,
 			azurecommon.SourceAzureMonitorLogs,
