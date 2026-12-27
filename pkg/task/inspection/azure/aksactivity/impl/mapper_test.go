@@ -174,6 +174,16 @@ func TestMapActivityLog(t *testing.T) {
 			},
 		},
 		{
+			desc: "cluster delete failed after deleted",
+			inputs: []input{
+				{start, cluster("delete", aksactivity.ActivityStatusSucceeded, "c6")},
+				{end, cluster("delete", aksactivity.ActivityStatusFailed, "c7")},
+			},
+			assert: func(t *testing.T, cs *khifilev6.TimelineChangeSet) {
+				testchangeset.AssertTimeline(t, cs).HasNoRevision(clusterPath)
+			},
+		},
+		{
 			desc: "agent pool delete succeeded",
 			inputs: []input{
 				{start, pool("delete", aksactivity.ActivityStatusStarted, "p2")},

@@ -84,6 +84,8 @@ var logToTimelineMapperTask = inspectiontaskbase.DefineLogToTimelineMapperTask(
 type activityTracker struct {
 	startedOperations   map[string]struct{}
 	hasResourceRevision bool
+	// deleting is true while a deletion started in the logs is not finished.
+	deleting bool
 }
 
 // activityTimelineMapper maps grouped activity logs to timelines.
@@ -189,7 +191,7 @@ func mapActivityLog(ctx context.Context, l *log.Log, tracker *activityTracker) (
 }
 
 // addLifecycleRevision adds the revisions of the cluster or agent pool for successful writes and for deletions.
-// A failed deletion makes the resource existing again.
+// A failed deletion makes the resource existing again when the deletion started in the logs.
 func addLifecycleRevision(cs *khifilev6.TimelineChangeSet, tracker *activityTracker, targetPath *khifilev6.TimelinePath, fields aksactivity.ActivityLogFieldSet, timestamp time.Time) {
 	existing, deleting, deleted := k8saudit.RevisionStateK8sClusterExisting, k8saudit.RevisionStateK8sClusterDeleting, k8saudit.RevisionStateK8sClusterDeleted
 	existingLogNotFound := k8saudit.RevisionStateK8sClusterExistingLogNotFound
@@ -199,7 +201,7 @@ func addLifecycleRevision(cs *khifilev6.TimelineChangeSet, tracker *activityTrac
 	}
 	switch {
 	case fields.Operation == "write" && fields.Status == aksactivity.ActivityStatusSucceeded,
-		fields.Operation == "delete" && fields.Status == aksactivity.ActivityStatusFailed && tracker.hasResourceRevision:
+		fields.Operation == "delete" && fields.Status == aksactivity.ActivityStatusFailed && tracker.deleting:
 		cs.AddRevision(targetPath, &khifilev6.StagingRevision{
 			VerbType:     k8saudit.VerbUpdate,
 			StateType:    existing,
@@ -208,6 +210,7 @@ func addLifecycleRevision(cs *khifilev6.TimelineChangeSet, tracker *activityTrac
 			ResourceBody: fields.Properties,
 		})
 		tracker.hasResourceRevision = true
+		tracker.deleting = false
 	case fields.Operation == "delete" && fields.Status == aksactivity.ActivityStatusStarted:
 		if !tracker.hasResourceRevision {
 			cs.AddRevision(targetPath, &khifilev6.StagingRevision{
@@ -225,6 +228,7 @@ func addLifecycleRevision(cs *khifilev6.TimelineChangeSet, tracker *activityTrac
 			ResourceBody: fields.Properties,
 		})
 		tracker.hasResourceRevision = true
+		tracker.deleting = true
 	case fields.Operation == "delete" && fields.Status == aksactivity.ActivityStatusSucceeded:
 		cs.AddRevision(targetPath, &khifilev6.StagingRevision{
 			VerbType:     k8saudit.VerbDelete,
@@ -234,5 +238,6 @@ func addLifecycleRevision(cs *khifilev6.TimelineChangeSet, tracker *activityTrac
 			ResourceBody: fields.Properties,
 		})
 		tracker.hasResourceRevision = true
+		tracker.deleting = false
 	}
 }
