@@ -9,7 +9,7 @@ KHI reads AKS audit logs, Kubernetes events, container logs, node logs and Azure
 > The published KHI container images do not include the AKS support. Build KHI from this repository as described in [Running with Azure Kubernetes Service (AKS)](/README.md#running-with-azure-kubernetes-service-aks).
 
 | KHI feature | Source | Default | Required setup |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Kubernetes Audit Logs | `AKSAuditAdmin`, `AKSAudit` or `AzureDiagnostics` | Enabled | [1](#1-send-aks-audit-logs-to-a-log-analytics-workspace) |
 | Kubernetes Event Logs | `KubeEvents` | Disabled | [2](#2-optional-collect-kubernetes-events-container-logs-and-node-logs-with-container-insights) |
 | Kubernetes Container Logs | `ContainerLogV2` | Disabled | [2](#2-optional-collect-kubernetes-events-container-logs-and-node-logs-with-container-insights) |
@@ -32,7 +32,7 @@ az monitor diagnostic-settings create \
 ```
 
 | Category | Table (resource specific) | Table (Azure diagnostics) | Contents |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `kube-audit-admin` | `AKSAuditAdmin` | `AzureDiagnostics` | All requests except `get` and `list`. Recommended. |
 | `kube-audit` | `AKSAudit` | `AzureDiagnostics` | All requests. Much larger. |
 
@@ -49,7 +49,7 @@ az aks enable-addons -a monitoring -g <resource group> -n <cluster name> \
 ```
 
 | KHI feature | Table | Notes |
-|---|---|---|
+| --- | --- | --- |
 | Kubernetes Event Logs | `KubeEvents` | Disabled by default because the table exists only when Container insights is enabled. A query to a missing table fails the inspection. |
 | Kubernetes Container Logs | `ContainerLogV2` | Disabled by default because of its volume. Use **Namespaces (Container logs)** to limit the namespaces. Requires the ContainerLogV2 schema (default for new clusters). |
 | Kubernetes Node Logs | `Syslog` | Disabled by default. Requires `--enable-syslog`. Logs are shown per node and process (e.g. `kubelet`, `containerd`). |

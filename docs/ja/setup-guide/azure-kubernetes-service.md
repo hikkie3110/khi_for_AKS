@@ -9,7 +9,7 @@ KHI は、Azure Monitor の Log Analytics ワークスペースから AKS の監
 > 公開されている KHI のコンテナイメージには AKS 対応が含まれていません。[Azure Kubernetes Service (AKS) で実行する場合](/README.ja.md#azure-kubernetes-service-aks-で実行する場合)の手順で、このリポジトリから KHI をビルドしてください。
 
 | KHI の機能 | 取得元 | 初期状態 | 必要な準備 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Kubernetes Audit Logs | `AKSAuditAdmin`、`AKSAudit`、`AzureDiagnostics` | 有効 | [1](#1-aks-の監査ログを-log-analytics-ワークスペースに送る) |
 | Kubernetes Event Logs | `KubeEvents` | 無効 | [2](#2-任意container-insights-で-kubernetes-イベントコンテナログノードログを収集する) |
 | Kubernetes Container Logs | `ContainerLogV2` | 無効 | [2](#2-任意container-insights-で-kubernetes-イベントコンテナログノードログを収集する) |
@@ -32,7 +32,7 @@ az monitor diagnostic-settings create \
 ```
 
 | カテゴリ | テーブル（リソース固有） | テーブル（Azure 診断） | 内容 |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `kube-audit-admin` | `AKSAuditAdmin` | `AzureDiagnostics` | `get` と `list` 以外のすべてのリクエスト。推奨。 |
 | `kube-audit` | `AKSAudit` | `AzureDiagnostics` | すべてのリクエスト。ログ量がかなり多くなります。 |
 
@@ -49,7 +49,7 @@ az aks enable-addons -a monitoring -g <リソースグループ> -n <クラス�
 ```
 
 | KHI の機能 | テーブル | 注意点 |
-|---|---|---|
+| --- | --- | --- |
 | Kubernetes Event Logs | `KubeEvents` | 初期状態は無効です。このテーブルは Container insights を有効にしたときだけ存在し、存在しないテーブルを照会するとインスペクション全体が失敗するためです。 |
 | Kubernetes Container Logs | `ContainerLogV2` | ログ量が多いため、初期状態は無効です。**Namespaces (Container logs)** で名前空間を絞り込めます。ContainerLogV2 スキーマが必要です（新しいクラスタでは既定）。 |
 | Kubernetes Node Logs | `Syslog` | 初期状態は無効です。`--enable-syslog` が必要です。ログはノードとプロセス（`kubelet`、`containerd` など）ごとに表示します。 |
