@@ -1,0 +1,48 @@
+[
+  {
+    "TimeGenerated": "2026-01-10T03:12:40.5Z",
+    "CategoryValue": "Administrative",
+    "Level": "Informational",
+    "OperationNameValue": "MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/AGENTPOOLS/WRITE",
+    "ActivityStatusValue": "Success",
+    "ActivitySubstatusValue": "OK",
+    "Caller": "admin@example.com",
+    "CorrelationId": "6c3f7d2e-1111-4a5b-8c9d-0e1f2a3b4c5d",
+    "ResourceGroup": "MY-RG",
+    "ResourceProviderValue": "MICROSOFT.CONTAINERSERVICE",
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/my-rg/providers/microsoft.containerservice/managedclusters/my-aks/agentpools/nodepool1",
+    "Properties": "{\"statusCode\":\"OK\",\"entity\":\"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/my-rg/providers/Microsoft.ContainerService/managedClusters/my-aks/agentPools/nodepool1\"}"
+  },
+  {
+    "TimeGenerated": "2026-01-10T03:05:12.25Z",
+    "CategoryValue": "Administrative",
+    "Level": "Informational",
+    "OperationNameValue": "MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/AGENTPOOLS/WRITE",
+    "ActivityStatusValue": "Start",
+    "ActivitySubstatusValue": "",
+    "Caller": "admin@example.com",
+    "CorrelationId": "6c3f7d2e-1111-4a5b-8c9d-0e1f2a3b4c5d",
+    "ResourceGroup": "MY-RG",
+    "ResourceProviderValue": "MICROSOFT.CONTAINERSERVICE",
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/my-rg/providers/microsoft.containerservice/managedclusters/my-aks/agentpools/nodepool1",
+    "Properties": "{\"eventCategory\":\"Administrative\",\"requestbody\":\"{\\\"properties\\\":{\\\"count\\\":5,\\\"orchestratorVersion\\\":\\\"1.31.2\\\"}}\"}",
+    "Properties_d": {
+      "eventCategory": "Administrative",
+      "requestbody": "{\"properties\":{\"count\":5,\"orchestratorVersion\":\"1.31.2\"}}"
+    }
+  },
+  {
+    "TimeGenerated": "2026-01-10T03:20:00Z",
+    "CategoryValue": "Administrative",
+    "Level": "Error",
+    "OperationNameValue": "MICROSOFT.CONTAINERSERVICE/MANAGEDCLUSTERS/WRITE",
+    "ActivityStatusValue": "Failure",
+    "ActivitySubstatusValue": "Conflict",
+    "Caller": "0f0e0d0c-aaaa-bbbb-cccc-111122223333",
+    "CorrelationId": "9a8b7c6d-2222-4e5f-9a0b-1c2d3e4f5a6b",
+    "ResourceGroup": "MY-RG",
+    "ResourceProviderValue": "MICROSOFT.CONTAINERSERVICE",
+    "_ResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourcegroups/my-rg/providers/microsoft.containerservice/managedclusters/my-aks",
+    "Properties": "{\"statusCode\":\"Conflict\",\"statusMessage\":\"{\\\"error\\\":{\\\"code\\\":\\\"OperationNotAllowed\\\"}}\"}"
+  }
+]

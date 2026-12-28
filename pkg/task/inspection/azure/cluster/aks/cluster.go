@@ -59,3 +59,12 @@ func (c ClusterIdentity) ResourceIDFilter() string {
 	}
 	return fmt.Sprintf("_ResourceId endswith %s", azurecommon.QuoteKQLString("/providers/microsoft.containerservice/managedclusters/"+strings.ToLower(c.Name)))
 }
+
+// ResourceIDWithChildrenFilter returns the KQL predicate matching the _ResourceId column of the cluster and its child resources such as agent pools.
+func (c ClusterIdentity) ResourceIDWithChildrenFilter() string {
+	if c.ResourceID != "" {
+		return fmt.Sprintf("(_ResourceId =~ %s or _ResourceId startswith %s)", azurecommon.QuoteKQLString(c.ResourceID), azurecommon.QuoteKQLString(c.ResourceID+"/"))
+	}
+	suffix := "/providers/microsoft.containerservice/managedclusters/" + strings.ToLower(c.Name)
+	return fmt.Sprintf("(_ResourceId endswith %s or _ResourceId contains %s)", azurecommon.QuoteKQLString(suffix), azurecommon.QuoteKQLString(suffix+"/"))
+}
