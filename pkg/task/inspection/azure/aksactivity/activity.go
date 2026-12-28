@@ -140,7 +140,10 @@ func ExtractActivityLog(reader *structured.NodeReader) (ActivityLogFieldSet, err
 		CorrelationID: reader.ReadStringOrDefault(pathCorrelationID, ""),
 		Severity:      levelSeverities[strings.ToLower(reader.ReadStringOrDefault(pathLevel, ""))],
 	}
-	result.Status = activityStatuses[strings.ToLower(result.StatusText)]
+	result.Status = ActivityStatusOther
+	if status, ok := activityStatuses[strings.ToLower(result.StatusText)]; ok {
+		result.Status = status
+	}
 	if operation := operationPattern.FindStringSubmatch(result.OperationName); operation != nil {
 		result.Operation = strings.ToLower(operation[1])
 	} else {
