@@ -85,7 +85,13 @@ KHI uses [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/
 - Running the KHI binary on your machine: run `az login`.
 - Running the KHI container: pass a service principal through environment variables.
 
-Write the service principal to `azure.env` with a text editor, not on the command line, so that the secret is not left in the shell history. Make the file readable only by you (`chmod 600 azure.env`).
+Create `azure.env` readable only by you before you write the secret to it:
+
+```bash
+install -m 600 /dev/null azure.env
+```
+
+Then write the service principal to `azure.env` with a text editor, not on the command line, so that the secret is not left in the shell history.
 
 ```text
 AZURE_TENANT_ID=<tenant ID>

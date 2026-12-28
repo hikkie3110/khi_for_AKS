@@ -85,7 +85,13 @@ KHI は [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/g
 - 手元のマシンで KHI のバイナリを実行する場合: `az login` を実行します。
 - KHI のコンテナを実行する場合: サービスプリンシパルを環境変数で渡します。
 
-シークレットがシェルの履歴に残らないように、サービスプリンシパルはコマンドラインではなくテキストエディタで `azure.env` に書きます。ファイルは自分だけが読めるようにします（`chmod 600 azure.env`）。
+シークレットを書く前に、自分だけが読める `azure.env` を作ります。
+
+```bash
+install -m 600 /dev/null azure.env
+```
+
+次に、シークレットがシェルの履歴に残らないように、サービスプリンシパルはコマンドラインではなくテキストエディタで `azure.env` に書きます。
 
 ```text
 AZURE_TENANT_ID=<テナント ID>

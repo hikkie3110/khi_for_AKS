@@ -124,7 +124,13 @@ make build-web
 docker build -t khi-aks .
 ```
 
-シークレットがシェルの履歴に残らないように、サービスプリンシパルはコマンドラインではなくテキストエディタで `azure.env` に書きます。ファイルは自分だけが読めるようにします（`chmod 600 azure.env`）。
+シークレットを書く前に、自分だけが読める `azure.env` を作ります。
+
+```bash
+install -m 600 /dev/null azure.env
+```
+
+次に、シークレットがシェルの履歴に残らないように、サービスプリンシパルはコマンドラインではなくテキストエディタで `azure.env` に書きます。
 
 ```text
 AZURE_TENANT_ID=<テナント ID>
