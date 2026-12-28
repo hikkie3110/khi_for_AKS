@@ -85,12 +85,16 @@ KHI uses [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/
 - Running the KHI binary on your machine: run `az login`.
 - Running the KHI container: pass a service principal through environment variables.
 
+Write the service principal to `azure.env` with a text editor, not on the command line, so that the secret is not left in the shell history. Make the file readable only by you (`chmod 600 azure.env`).
+
+```text
+AZURE_TENANT_ID=<tenant ID>
+AZURE_CLIENT_ID=<client ID>
+AZURE_CLIENT_SECRET=<client secret>
+```
+
 ```bash
-docker run -p 127.0.0.1:8080:8080 \
-  -e AZURE_TENANT_ID=<tenant ID> \
-  -e AZURE_CLIENT_ID=<client ID> \
-  -e AZURE_CLIENT_SECRET=<client secret> \
-  <KHI image>
+docker run -p 127.0.0.1:8080:8080 --env-file azure.env <KHI image>
 ```
 
 ## 6. Run the inspection

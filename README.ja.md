@@ -122,11 +122,18 @@ Docker のビルドコンテキストにはフロントエンドのソースが�
 make setup
 make build-web
 docker build -t khi-aks .
-docker run -p 127.0.0.1:8080:8080 \
-  -e AZURE_TENANT_ID=<テナント ID> \
-  -e AZURE_CLIENT_ID=<クライアント ID> \
-  -e AZURE_CLIENT_SECRET=<クライアントシークレット> \
-  khi-aks
+```
+
+シークレットがシェルの履歴に残らないように、サービスプリンシパルはコマンドラインではなくテキストエディタで `azure.env` に書きます。ファイルは自分だけが読めるようにします（`chmod 600 azure.env`）。
+
+```text
+AZURE_TENANT_ID=<テナント ID>
+AZURE_CLIENT_ID=<クライアント ID>
+AZURE_CLIENT_SECRET=<クライアントシークレット>
+```
+
+```bash
+docker run -p 127.0.0.1:8080:8080 --env-file azure.env khi-aks
 ```
 
 </details>

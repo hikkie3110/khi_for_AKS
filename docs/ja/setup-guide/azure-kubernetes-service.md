@@ -85,12 +85,16 @@ KHI は [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/g
 - 手元のマシンで KHI のバイナリを実行する場合: `az login` を実行します。
 - KHI のコンテナを実行する場合: サービスプリンシパルを環境変数で渡します。
 
+シークレットがシェルの履歴に残らないように、サービスプリンシパルはコマンドラインではなくテキストエディタで `azure.env` に書きます。ファイルは自分だけが読めるようにします（`chmod 600 azure.env`）。
+
+```text
+AZURE_TENANT_ID=<テナント ID>
+AZURE_CLIENT_ID=<クライアント ID>
+AZURE_CLIENT_SECRET=<クライアントシークレット>
+```
+
 ```bash
-docker run -p 127.0.0.1:8080:8080 \
-  -e AZURE_TENANT_ID=<テナント ID> \
-  -e AZURE_CLIENT_ID=<クライアント ID> \
-  -e AZURE_CLIENT_SECRET=<クライアントシークレット> \
-  <KHI のイメージ>
+docker run -p 127.0.0.1:8080:8080 --env-file azure.env <KHI のイメージ>
 ```
 
 ## 6. インスペクションを実行する

@@ -120,11 +120,18 @@ Build the frontend before the image because the Docker build context does not in
 make setup
 make build-web
 docker build -t khi-aks .
-docker run -p 127.0.0.1:8080:8080 \
-  -e AZURE_TENANT_ID=<tenant ID> \
-  -e AZURE_CLIENT_ID=<client ID> \
-  -e AZURE_CLIENT_SECRET=<client secret> \
-  khi-aks
+```
+
+Write the service principal to `azure.env` with a text editor, not on the command line, so that the secret is not left in the shell history. Make the file readable only by you (`chmod 600 azure.env`).
+
+```text
+AZURE_TENANT_ID=<tenant ID>
+AZURE_CLIENT_ID=<client ID>
+AZURE_CLIENT_SECRET=<client secret>
+```
+
+```bash
+docker run -p 127.0.0.1:8080:8080 --env-file azure.env khi-aks
 ```
 
 </details>
