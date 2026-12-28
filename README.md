@@ -23,6 +23,10 @@
 
 <hr/>
 
+> [!NOTE]
+> This repository is a fork of [GoogleCloudPlatform/khi](https://github.com/GoogleCloudPlatform/khi) that adds support for **Azure Kubernetes Service (AKS)** (preview) while keeping all the Google Cloud features.
+> The container images on `gcr.io/kubernetes-history-inspector` are built from the upstream repository and do not include the AKS support. To use KHI with AKS, [build KHI from this repository](#running-with-azure-kubernetes-service-aks).
+
 # Kubernetes History Inspector
 
 Kubernetes History Inspector (KHI) is a rich log visualization tool for Kubernetes clusters. KHI transforms vast quantities of logs into an interactive, comprehensive timeline view.
@@ -88,6 +92,39 @@ docker run `
 -p 127.0.0.1:8080:8080 `
 -v $env:APPDATA\gcloud\application_default_credentials.json:/root/.config/gcloud/application_default_credentials.json:ro `
 gcr.io/kubernetes-history-inspector/release:latest
+```
+
+</details>
+
+### Running with Azure Kubernetes Service (AKS)
+
+The AKS support is available only when KHI is built from this repository. The build requires Go, Node.js and `make` (see the [Development Guide](/docs/en/development-contribution/development-guide.md) for the versions).
+
+```bash
+git clone https://github.com/hikkie3110/khi_for_AKS.git
+cd khi_for_AKS
+make setup
+make build
+az login
+./khi
+```
+
+Open `http://localhost:8080` and select **Azure Kubernetes Service** on the new inspection dialog. To prepare the Log Analytics workspace, the permissions and the credentials, read [Using KHI with Azure Kubernetes Service (AKS)](/docs/en/setup-guide/azure-kubernetes-service.md).
+
+<details>
+<summary>Running as a container</summary>
+
+Build the frontend before the image because the Docker build context does not include the frontend sources. Pass a service principal to the container because the image has no Azure CLI.
+
+```bash
+make setup
+make build-web
+docker build -t khi-aks .
+docker run -p 127.0.0.1:8080:8080 \
+  -e AZURE_TENANT_ID=<tenant ID> \
+  -e AZURE_CLIENT_ID=<client ID> \
+  -e AZURE_CLIENT_SECRET=<client secret> \
+  khi-aks
 ```
 
 </details>
@@ -163,7 +200,9 @@ If you'd like to contribute to the project KHI, read [Contribution Guide](/docs/
 
 ## Disclaimer
 
-Please note that this tool is not an officially supported Google Cloud product. If you find any issues and have a feature request, [file a Github issue on this repository](https://github.com/GoogleCloudPlatform/khi/issues/new?template=Blank+issue) and we are happy to check them on best-effort basis.
+Please note that this tool is not an officially supported Google Cloud product. If you find any issues and have a feature request, [file a Github issue on the upstream repository](https://github.com/GoogleCloudPlatform/khi/issues/new?template=Blank+issue) and we are happy to check them on best-effort basis.
+
+The Azure Kubernetes Service support is developed in [this fork](https://github.com/hikkie3110/khi_for_AKS) and is neither provided nor supported by Google or Microsoft. Report the issues of the Azure features [on this repository](https://github.com/hikkie3110/khi_for_AKS/issues), not on the upstream repository.
 
 > [!IMPORTANT]
 > Do not expose KHI port on the internet.

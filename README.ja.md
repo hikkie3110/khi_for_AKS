@@ -23,6 +23,10 @@
 
 <hr/>
 
+> [!NOTE]
+> このリポジトリは [GoogleCloudPlatform/khi](https://github.com/GoogleCloudPlatform/khi) のフォークです。Google Cloud の機能はそのまま残し、**Azure Kubernetes Service (AKS)** への対応（プレビュー）を追加しています。
+> `gcr.io/kubernetes-history-inspector` のコンテナイメージはフォーク元のリポジトリからビルドされたもので、AKS 対応は含まれません。AKS で使う場合は、[このリポジトリから KHI をビルド](#azure-kubernetes-service-aks-で実行する場合)してください。
+
 # Kubernetes History Inspector
 
 Kubernetes History Inspector (KHI) は、Kubernetes クラスタのログ可視化ツールです。
@@ -94,6 +98,39 @@ gcr.io/kubernetes-history-inspector/release:latest
 
 </details>
 
+### Azure Kubernetes Service (AKS) で実行する場合
+
+AKS 対応は、このリポジトリからビルドした KHI でのみ使えます。ビルドには Go、Node.js、`make` が必要です（バージョンは[開発ガイド](/docs/ja/development-contribution/development-guide.md)を参照してください）。
+
+```bash
+git clone https://github.com/hikkie3110/khi_for_AKS.git
+cd khi_for_AKS
+make setup
+make build
+az login
+./khi
+```
+
+`http://localhost:8080` を開き、新規インスペクションのダイアログで **Azure Kubernetes Service** を選択します。Log Analytics ワークスペース、権限、認証情報の準備は [Azure Kubernetes Service (AKS) で KHI を使う](/docs/ja/setup-guide/azure-kubernetes-service.md)を参照してください。
+
+<details>
+<summary>コンテナで実行する場合</summary>
+
+Docker のビルドコンテキストにはフロントエンドのソースが含まれないため、イメージより先にフロントエンドをビルドします。イメージには Azure CLI が入っていないため、サービスプリンシパルを環境変数でコンテナに渡します。
+
+```bash
+make setup
+make build-web
+docker build -t khi-aks .
+docker run -p 127.0.0.1:8080:8080 \
+  -e AZURE_TENANT_ID=<テナント ID> \
+  -e AZURE_CLIENT_ID=<クライアント ID> \
+  -e AZURE_CLIENT_SECRET=<クライアントシークレット> \
+  khi-aks
+```
+
+</details>
+
 ---
 
 - CI/CD やアラート発生時などの自動化で Web サーバを起動せずに `.khi` ファイルを生成する場合は [Job モードガイド](/docs/ja/setup-guide/job-mode.md) を参照してください。
@@ -114,6 +151,9 @@ gcr.io/kubernetes-history-inspector/release:latest
   - [GDCV for Baremetal](https://cloud.google.com/kubernetes-engine/distributed-cloud/bare-metal/docs/concepts/about-bare-metal)
   - [GDCV for VMware](https://cloud.google.com/kubernetes-engine/distributed-cloud/vmware/docs/overview)
 
+- Microsoft Azure（プレビュー）
+  - [Azure Kubernetes Service](https://learn.microsoft.com/azure/aks/what-is-aks) ([セットアップガイド](/docs/ja/setup-guide/azure-kubernetes-service.md))
+
 - その他環境
   - JSONlines 形式の kube-apiserver 監査ログ ([チュートリアル (OSS Kubernetesクラスタのログの可視化（Loki）)](/docs/ja/setup-guide/oss-kubernetes-clusters.md))
 
@@ -123,6 +163,10 @@ gcr.io/kubernetes-history-inspector/release:latest
 
   - Cloud Logging: Google Cloud 上のすべてのクラスタにおける主たるログソース
   - Cloud Asset Inventory: インスペクション開始前から存在するリソースの初期状態スナップショットを補完するための補助的データソース
+
+- Microsoft Azure（プレビュー）
+  - Azure Monitor Logs（Log Analytics ワークスペース）: AKS 監査ログ（`AKSAuditAdmin`、`AKSAudit`、`AzureDiagnostics`）、Kubernetes イベント（`KubeEvents`）、コンテナログ（`ContainerLogV2`）、ノードログ（`Syslog`）、AKS の管理操作（`AzureActivity`）
+  - Azure Storage アカウント: 診断設定でエクスポートした AKS 監査ログ（ファイルアップロード）
 
 - その他環境
   - ファイルによるログアップロード([チュートリアル (OSS Kubernetesクラスタのログの可視化（Loki）)](/docs/ja/setup-guide/oss-kubernetes-clusters.md))
@@ -142,6 +186,10 @@ gcr.io/kubernetes-history-inspector/release:latest
 
 [Google Cloud 権限設定および認証・監査ログガイド](/docs/ja/setup-guide/google-cloud-permissions.md)を参照してください。
 
+### Azure Kubernetes Service
+
+[Azure Kubernetes Service (AKS) で KHI を使う](/docs/ja/setup-guide/azure-kubernetes-service.md)を参照してください。
+
 ### OSS Kubernetes
 
 [OSS Kubernetesクラスタのログの可視化（Loki）](/docs/ja/setup-guide/oss-kubernetes-clusters.md)を参照してください。
@@ -156,7 +204,9 @@ gcr.io/kubernetes-history-inspector/release:latest
 
 ## 免責事項
 
-KHI は Google Cloud の公式製品ではございません。不具合のご報告や機能に関するご要望がございましたら、お手数ですが当リポジトリの[Github issues](https://github.com/GoogleCloudPlatform/khi/issues/new?template=Blank+issue)にご登録ください。可能な範囲で対応させていただきます。
+KHI は Google Cloud の公式製品ではございません。不具合のご報告や機能に関するご要望がございましたら、お手数ですがフォーク元リポジトリの[Github issues](https://github.com/GoogleCloudPlatform/khi/issues/new?template=Blank+issue)にご登録ください。可能な範囲で対応させていただきます。
+
+Azure Kubernetes Service への対応は[このフォーク](https://github.com/hikkie3110/khi_for_AKS)で開発しているもので、Google と Microsoft のどちらも提供・サポートしていません。Azure の機能に関する不具合は、フォーク元ではなく[このリポジトリ](https://github.com/hikkie3110/khi_for_AKS/issues)にご報告ください。
 
 > [!IMPORTANT]
 > KHI のポートをインターネット向けに公開しないでください。

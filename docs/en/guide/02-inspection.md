@@ -12,7 +12,7 @@ When you start KHI, the welcome screen appears. From this screen, you can create
 
 | Number | Component | Description |
 | :--- | :--- | :--- |
-| **1** | **New Inspection** | Collects and processes logs from sources like Cloud Logging or JSON Lines audit log files to create a new inspection dataset. Below it, **Or start from a job command** lets you reopen and run a previously generated Job Mode CLI command. |
+| **1** | **New Inspection** | Collects and processes logs from sources like Cloud Logging, Azure Monitor Logs or JSON Lines audit log files to create a new inspection dataset. Below it, **Or start from a job command** lets you reopen and run a previously generated Job Mode CLI command. |
 | **2** | **Open from local file** | Loads and reopens a previously exported `.khi` file. When remote storage (such as Google Drive) is configured, an **Open from &lt;provider&gt;** button also appears. |
 | **3** | **Available inspection data** | Displays active and completed inspections. Click **Open** to launch the visualization view, **Download** to export as a `.khi` file, **Save to &lt;provider&gt;** (when remote storage is enabled), or **Cancel** while running. The icon buttons on the right open the run task graph and inspection metadata. |
 
@@ -34,7 +34,7 @@ Clicking the **New Inspection** button on the start screen launches a 3-step set
 
 ### 1. Select the inspection target
 
-Choose the inspection target you want to analyze (for example, Google Kubernetes Engine, Managed Airflow, or OSS Kubernetes Log Files).
+Choose the inspection target you want to analyze (for example, Google Kubernetes Engine, Managed Airflow, Azure Kubernetes Service, or OSS Kubernetes Log Files).
 
 ![Select Cluster Type](/docs/en/images/startup-new-inspection-cluster.png)
 
@@ -50,10 +50,11 @@ Enter the required query parameters based on the selected features, such as the 
 
 ![Input Parameters and Filter Preview](/docs/en/images/startup-new-inspection-parameters.png)
 
-As you fill in the parameters, the **Query** card on the right pane previews the generated Cloud Logging filter expressions along with estimated log counts in real time.
+As you fill in the parameters, the **Query** card on the right pane previews the generated Cloud Logging filter expressions along with estimated log counts in real time. For **Azure Kubernetes Service**, it previews the KQL queries sent to the Log Analytics workspace.
 
 > [!NOTE]
 > If you select **OSS Kubernetes Log Files**, you will be prompted to upload local JSON Lines audit log files instead of entering Cloud Logging query parameters.
+> Likewise, **Azure Kubernetes Service Log Files** prompts you to upload AKS audit logs exported to an Azure Storage account. See [Using KHI with Azure Kubernetes Service (AKS)](../setup-guide/azure-kubernetes-service.md).
 
 ### Command for Job Mode and Task Graph
 

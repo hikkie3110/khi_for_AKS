@@ -1,9 +1,21 @@
+Language: English | [日本語](/docs/ja/setup-guide/azure-kubernetes-service.md)
+
 # Using KHI with Azure Kubernetes Service (AKS)
 
 KHI reads AKS audit logs, Kubernetes events, container logs, node logs and Azure activity logs from an Azure Monitor Log Analytics workspace, or AKS audit logs exported to an Azure Storage account, and visualizes them on timelines with the same parser used for GKE and OSS Kubernetes clusters.
 
 > [!NOTE]
 > The AKS support is in preview. The audit logs, Kubernetes events (`KubeEvents`), container logs (`ContainerLogV2`), node logs (`Syslog`) and Azure activity logs (`AzureActivity`) are supported for now.
+> The published KHI container images do not include the AKS support. Build KHI from this repository as described in [Running with Azure Kubernetes Service (AKS)](/README.md#running-with-azure-kubernetes-service-aks).
+
+| KHI feature | Source | Default | Required setup |
+|---|---|---|---|
+| Kubernetes Audit Logs | `AKSAuditAdmin`, `AKSAudit` or `AzureDiagnostics` | Enabled | [1](#1-send-aks-audit-logs-to-a-log-analytics-workspace) |
+| Kubernetes Event Logs | `KubeEvents` | Disabled | [2](#2-optional-collect-kubernetes-events-container-logs-and-node-logs-with-container-insights) |
+| Kubernetes Container Logs | `ContainerLogV2` | Disabled | [2](#2-optional-collect-kubernetes-events-container-logs-and-node-logs-with-container-insights) |
+| Kubernetes Node Logs | `Syslog` | Disabled | [2](#2-optional-collect-kubernetes-events-container-logs-and-node-logs-with-container-insights) |
+| Azure Activity Logs | `AzureActivity` | Disabled | [3](#3-optional-send-azure-activity-logs-to-the-workspace) |
+| Azure Kubernetes Service Log Files (inspection type) | `PT1H.json` blobs in a storage account | - | [Reading audit logs exported to a storage account](#reading-audit-logs-exported-to-a-storage-account) |
 
 ## 1. Send AKS audit logs to a Log Analytics workspace
 
