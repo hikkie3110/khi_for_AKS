@@ -88,7 +88,7 @@ KHI uses [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/
 Create `azure.env` readable only by you before you write the secret to it:
 
 ```bash
-install -m 600 /dev/null azure.env
+touch azure.env && chmod 600 azure.env
 ```
 
 Then write the service principal to `azure.env` with a text editor, not on the command line, so that the secret is not left in the shell history.
