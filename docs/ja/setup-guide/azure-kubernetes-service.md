@@ -88,7 +88,7 @@ KHI は [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/g
 シークレットを書く前に、自分だけが読める `azure.env` を作ります。
 
 ```bash
-touch azure.env && chmod 600 azure.env
+(umask 077 && touch azure.env) && chmod 600 azure.env
 ```
 
 次に、シークレットがシェルの履歴に残らないように、サービスプリンシパルはコマンドラインではなくテキストエディタで `azure.env` に書きます。
