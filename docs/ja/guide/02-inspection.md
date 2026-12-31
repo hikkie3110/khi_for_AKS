@@ -12,7 +12,7 @@ KHI を起動すると、最初にスタート画面が表示されます。こ�
 
 | 番号 | 要素名 | 説明 |
 | :--- | :--- | :--- |
-| **1** | **New Inspection** | Cloud Logging からのログ取得や、JSON Lines 形式の監査ログファイルなどを取り込んで新しいインスペクションを作成します。直下の **Or start from a job command** から、既存の Job モードコマンドを貼り付けて開始することもできます。 |
+| **1** | **New Inspection** | Cloud Logging や Azure Monitor Logs からのログ取得や、JSON Lines 形式の監査ログファイルなどを取り込んで新しいインスペクションを作成します。直下の **Or start from a job command** から、既存の Job モードコマンドを貼り付けて開始することもできます。 |
 | **2** | **Open from local file** | 過去に KHI からエクスポート・保存した `.khi` ファイルを読み込んで開きます。リモートストレージ（Google Drive 等）が設定されている場合は **Open from &lt;プロバイダ名&gt;** ボタンも表示されます。 |
 | **3** | **Available inspection data** | 処理中および処理完了済みのインスペクション一覧です。**Open** で可視化画面を開き、**Download** で `.khi` ファイルとして保存、**Save to &lt;プロバイダ名&gt;**（リモートストレージ有効時）で保存、実行中は **Cancel** で中断できます。右端のアイコンボタンから実行タスクグラフやメタデータを開けます。 |
 
@@ -34,7 +34,7 @@ KHI では、ログを収集して事前処理済みデータ（`.khi` ファイ
 
 ### 1. Select the inspection target（調査対象の選択）
 
-調査対象（Google Kubernetes Engine、Managed Airflow、OSS Kubernetes Log Files など）を選択します。
+調査対象（Google Kubernetes Engine、Managed Airflow、Azure Kubernetes Service、OSS Kubernetes Log Files など）を選択します。
 
 ![クラスタタイプの選択](/docs/ja/images/startup-new-inspection-cluster.png)
 
@@ -50,10 +50,11 @@ KHI では、ログを収集して事前処理済みデータ（`.khi` ファイ
 
 ![パラメータ入力とフィルタプレビュー](/docs/ja/images/startup-new-inspection-parameters.png)
 
-パラメータを入力すると、右側ペインの **Query** カードに生成される Cloud Logging フィルタ式と推定ログ件数がリアルタイムでプレビューされます。
+パラメータを入力すると、右側ペインの **Query** カードに生成される Cloud Logging フィルタ式と推定ログ件数がリアルタイムでプレビューされます。**Azure Kubernetes Service** の場合は、Log Analytics ワークスペースに送る KQL クエリがプレビューされます。
 
 > [!NOTE]
 > **OSS Kubernetes Log Files** を選択した場合は、Cloud Logging のクエリパラメータを入力する代わりに、ローカルの JSON Lines 監査ログファイルのアップロード画面が表示されます。
+> 同様に、**Azure Kubernetes Service Log Files** を選択すると、Azure Storage アカウントにエクスポートした AKS 監査ログのアップロード画面が表示されます。詳しくは [Azure Kubernetes Service (AKS) で KHI を使う](../setup-guide/azure-kubernetes-service.md)を参照してください。
 
 ### Job モード用コマンドとタスクグラフ
 
