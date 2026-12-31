@@ -103,6 +103,21 @@ func (r *ParseResult) VerifySingleCluster() error {
 	return nil
 }
 
+func (r *ParseResult) addRecord(record json.RawMessage, header *diagnosticRecord) {
+	log, ok, err := readAuditEvent(record, header)
+	if err != nil {
+		r.SkippedRecords++
+		return
+	}
+	if !ok {
+		return
+	}
+	r.Logs = append(r.Logs, log)
+	if resourceID := strings.ToLower(header.ResourceID); resourceID != "" && !slices.Contains(r.ResourceIDs, resourceID) {
+		r.ResourceIDs = append(r.ResourceIDs, resourceID)
+	}
+}
+
 // readAuditEvent returns the audit event of a record. ok is false when the event is not in the ResponseComplete stage.
 func readAuditEvent(record json.RawMessage, header *diagnosticRecord) (log ExportedAuditLog, ok bool, err error) {
 	event := []byte(record)
@@ -134,19 +149,4 @@ func readAuditEvent(record json.RawMessage, header *diagnosticRecord) (log Expor
 		return ExportedAuditLog{}, false, fmt.Errorf("failed to parse the timestamp %q: %w", timestampText, err)
 	}
 	return ExportedAuditLog{Data: event, Timestamp: timestamp}, true, nil
-}
-
-func (r *ParseResult) addRecord(record json.RawMessage, header *diagnosticRecord) {
-	log, ok, err := readAuditEvent(record, header)
-	if err != nil {
-		r.SkippedRecords++
-		return
-	}
-	if !ok {
-		return
-	}
-	r.Logs = append(r.Logs, log)
-	if resourceID := strings.ToLower(header.ResourceID); resourceID != "" && !slices.Contains(r.ResourceIDs, resourceID) {
-		r.ResourceIDs = append(r.ResourceIDs, resourceID)
-	}
 }
