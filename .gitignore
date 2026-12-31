@@ -49,3 +49,6 @@ pprof/
 
 # Local visual regression test outputs
 vrt-output/
+
+# Azure service principal for running KHI in a container
+azure.env

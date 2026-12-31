@@ -1,9 +1,21 @@
+Language: English | [日本語](/docs/ja/setup-guide/azure-kubernetes-service.md)
+
 # Using KHI with Azure Kubernetes Service (AKS)
 
 KHI reads AKS audit logs, Kubernetes events, container logs, node logs and Azure activity logs from an Azure Monitor Log Analytics workspace, or AKS audit logs exported to an Azure Storage account, and visualizes them on timelines with the same parser used for GKE and OSS Kubernetes clusters.
 
 > [!NOTE]
 > The AKS support is in preview. The audit logs, Kubernetes events (`KubeEvents`), container logs (`ContainerLogV2`), node logs (`Syslog`) and Azure activity logs (`AzureActivity`) are supported for now.
+> The published KHI container images do not include the AKS support. Build KHI from this repository as described in [Running with Azure Kubernetes Service (AKS)](/README.md#running-with-azure-kubernetes-service-aks).
+
+| KHI feature | Source | Default | Required setup |
+| --- | --- | --- | --- |
+| Kubernetes Audit Logs | `AKSAuditAdmin`, `AKSAudit` or `AzureDiagnostics` | Enabled | [1](#1-send-aks-audit-logs-to-a-log-analytics-workspace) |
+| Kubernetes Event Logs | `KubeEvents` | Disabled | [2](#2-optional-collect-kubernetes-events-container-logs-and-node-logs-with-container-insights) |
+| Kubernetes Container Logs | `ContainerLogV2` | Disabled | [2](#2-optional-collect-kubernetes-events-container-logs-and-node-logs-with-container-insights) |
+| Kubernetes Node Logs | `Syslog` | Disabled | [2](#2-optional-collect-kubernetes-events-container-logs-and-node-logs-with-container-insights) |
+| Azure Activity Logs | `AzureActivity` | Disabled | [3](#3-optional-send-azure-activity-logs-to-the-workspace) |
+| Azure Kubernetes Service Log Files (inspection type) | `PT1H.json` blobs in a storage account | - | [Reading audit logs exported to a storage account](#reading-audit-logs-exported-to-a-storage-account) |
 
 ## 1. Send AKS audit logs to a Log Analytics workspace
 
@@ -20,7 +32,7 @@ az monitor diagnostic-settings create \
 ```
 
 | Category | Table (resource specific) | Table (Azure diagnostics) | Contents |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `kube-audit-admin` | `AKSAuditAdmin` | `AzureDiagnostics` | All requests except `get` and `list`. Recommended. |
 | `kube-audit` | `AKSAudit` | `AzureDiagnostics` | All requests. Much larger. |
 
@@ -37,7 +49,7 @@ az aks enable-addons -a monitoring -g <resource group> -n <cluster name> \
 ```
 
 | KHI feature | Table | Notes |
-|---|---|---|
+| --- | --- | --- |
 | Kubernetes Event Logs | `KubeEvents` | Disabled by default because the table exists only when Container insights is enabled. A query to a missing table fails the inspection. |
 | Kubernetes Container Logs | `ContainerLogV2` | Disabled by default because of its volume. Use **Namespaces (Container logs)** to limit the namespaces. Requires the ContainerLogV2 schema (default for new clusters). |
 | Kubernetes Node Logs | `Syslog` | Disabled by default. Requires `--enable-syslog`. Logs are shown per node and process (e.g. `kubelet`, `containerd`). |
@@ -73,12 +85,22 @@ KHI uses [`DefaultAzureCredential`](https://learn.microsoft.com/azure/developer/
 - Running the KHI binary on your machine: run `az login`.
 - Running the KHI container: pass a service principal through environment variables.
 
+Create `azure.env` readable only by you before you write the secret to it:
+
 ```bash
-docker run -p 127.0.0.1:8080:8080 \
-  -e AZURE_TENANT_ID=<tenant ID> \
-  -e AZURE_CLIENT_ID=<client ID> \
-  -e AZURE_CLIENT_SECRET=<client secret> \
-  <KHI image>
+(umask 077 && touch azure.env) && chmod 600 azure.env
+```
+
+Then write the service principal to `azure.env` with a text editor, not on the command line, so that the secret is not left in the shell history.
+
+```text
+AZURE_TENANT_ID=<tenant ID>
+AZURE_CLIENT_ID=<client ID>
+AZURE_CLIENT_SECRET=<client secret>
+```
+
+```bash
+docker run -p 127.0.0.1:8080:8080 --env-file azure.env <KHI image>
 ```
 
 ## 6. Run the inspection
